@@ -1,0 +1,105 @@
+/* SnapClass Shared Mobile Responsiveness (UI/Layout Only) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined', sans-serif;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+@media (max-width: 768px) {
+  header,
+  nav,
+  .topbar,
+  .navbar,
+  .header-actions,
+  .action-row,
+  .tab-bar,
+  .tabs,
+  .filter-bar,
+  .semester-bar,
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  header a,
+  header button,
+  nav a,
+  nav button,
+  .tab-bar button,
+  .filter-bar button,
+  .action-row button,
+  button,
+  .btn {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .table-responsive,
+  .table-wrap,
+  .table-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal,
+  .modal-content,
+  .modal-card,
+  .dialog {
+    width: calc(100% - 24px);
+    max-width: 540px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    margin: 12px auto;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+  }
+
+  .card,
+  .panel,
+  .auth-card,
+  .form-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+}

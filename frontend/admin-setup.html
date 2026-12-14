@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <script src="js/desktop-mode.js"></script>
+  <title>SnapClass | Admin Setup</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/desktop-mode.css">
+  <style>
+    #video-feed {
+      width: 100%;
+      max-width: 400px;
+      border-radius: var(--radius-md);
+      background: #000;
+      display: block;
+      margin: 1rem auto;
+      transform: scaleX(-1);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <a href="index.html" class="brand-title">
+        <div class="brand-icon-wrap">
+          <span class="material-symbols-outlined ms-md">school</span>
+        </div>
+        <span>SnapClass</span>
+      </a>
+      <span class="badge badge-critical">Emergency Admin Setup</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="max-width: 480px; margin: 3rem auto;">
+      <div class="card" style="text-align: center;">
+        <div class="icon-box-badge" style="background: var(--status-critical-bg); color: var(--status-critical); margin: 0 auto 0.75rem;">
+          <svg class="icon-svg icon-xl" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+        </div>
+        <h2 style="font-size: 1.6rem; margin-bottom: 0.25rem;">Administrator Biometric Setup</h2>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem;">
+          Enroll or re-calibrate the Master Administrator facial biometric vector. Requires authorization key.
+        </p>
+
+        <div id="setup-alert" class="alert-banner alert-error"></div>
+
+        <form id="setup-form" onsubmit="return false;">
+          <div class="input-group" style="text-align: left;">
+            <label class="input-label" for="setup-passcode">Master Authorization Key</label>
+            <input type="password" id="setup-passcode" class="input-control" placeholder="••••••••" required>
+          </div>
+
+          <div style="margin: 1.5rem 0;">
+            <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">Biometric Optical Viewfinder</div>
+            <video id="video-feed" autoplay playsinline></video>
+            <canvas id="photo-canvas" style="display: none;"></canvas>
+            
+            <button id="btn-start-camera" type="button" class="btn btn-secondary btn-sm" style="margin-top: 0.5rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <svg class="icon-svg icon-xs" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span>Initialize Camera</span>
+            </button>
+          </div>
+
+          <button id="btn-register-face" class="btn btn-primary" style="width: 100%; margin-top: 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;" disabled>
+            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+            <span>Capture & Enroll Master Face</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    const video = document.getElementById('video-feed');
+    const canvas = document.getElementById('photo-canvas');
+    const btnStartCamera = document.getElementById('btn-start-camera');
+    const btnRegister = document.getElementById('btn-register-face');
+    let stream = null;
+
+    btnStartCamera.addEventListener('click', async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        video.srcObject = stream;
+        btnStartCamera.style.display = 'none';
+        btnRegister.disabled = false;
+        SnapClass.showToast("Camera active. Please look directly at the optical lens.", "info");
+      } catch (err) {
+        SnapClass.showAlert('setup-alert', 'Camera access denied or unavailable.', 'error');
+      }
+    });
+
+    btnRegister.addEventListener('click', async () => {
+      const passInput = document.getElementById('setup-passcode');
+      if (!passInput.value.trim()) {
+        return SnapClass.showAlert('setup-alert', 'Master authorization key is required.', 'error');
+      }
+
+      if (!stream) {
+        return SnapClass.showAlert('setup-alert', 'Please initialize the camera first.', 'error');
+      }
+
+      SnapClass.setLoading(btnRegister, true);
+      SnapClass.hideAlert('setup-alert');
+
+      // Capture frame
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(async (blob) => {
+        try {
+          const formData = new FormData();
+          formData.append('passcode', passInput.value.trim());
+          formData.append('image', blob, 'admin_face.jpg');
+
+          const res = await SnapClass.postForm('/admin/register-admin-face', formData);
+          
+          if (res.success && res.token) {
+            sessionStorage.setItem("snapclass_admin_token", res.token);
+            
+            // Stop camera
+            stream.getTracks().forEach(track => track.stop());
+            
+            document.getElementById('setup-form').innerHTML = `
+              <div class="alert-banner alert-success active" style="margin-bottom: 1rem;">
+                Master Biometric Vector Enrolled Successfully!
+              </div>
+              <button onclick="window.location.href='admin.html'" class="btn btn-primary" style="width: 100%;">
+                Proceed to Admin Dashboard
+              </button>
+            `;
+            SnapClass.showToast(res.message, "success");
+          }
+        } catch (err) {
+          SnapClass.showAlert('setup-alert', err.message || 'Face enrollment failed.', 'error');
+        } finally {
+          SnapClass.setLoading(btnRegister, false, 'Capture & Enroll Master Face');
+        }
+      }, 'image/jpeg', 0.95);
+    });
+  </script>
+</body>
+</html>

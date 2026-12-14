@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <script src="js/desktop-mode.js"></script>
+  <title>SnapClass | Teacher Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/teacher.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/desktop-mode.css">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+</head>
+<body class="teacher-portal-theme">
+  <!-- Header Navigation -->
+  <header>
+    <div style="display: flex; align-items: center; gap: 0.65rem;">
+      <a href="index.html" class="brand-title">
+        <img src="assets/logo.png" alt="SnapClass Logo" class="brand-logo-img">
+        <span>SnapClass</span>
+      </a>
+      <span class="badge badge-lime">Teacher</span>
+    </div>
+
+    <div class="header-nav-actions">
+      <a href="index.html" class="nav-link-btn">
+        <span class="material-symbols-outlined ms-xs">arrow_back</span>
+        <span>Portals</span>
+      </a>
+      <button id="btn-header-t-logout" class="btn btn-danger btn-sm" style="display: none; min-height: 38px;">
+        <span class="material-symbols-outlined ms-xs">logout</span>
+        <span>Log Out</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <!-- TEACHER AUTH SCREEN -->
+    <div id="teacher-auth-view">
+      <div class="card auth-card">
+        
+        <div class="t-auth-header">
+          <div class="t-auth-icon">
+            <span class="material-symbols-outlined ms-lg">co_present</span>
+          </div>
+          <h2 class="t-auth-title">Teacher Sign In</h2>
+        </div>
+
+        <div id="teacher-auth-alert" class="alert-banner alert-error"></div>
+
+        <form id="teacher-login-form" onsubmit="return false;">
+          <div class="input-group">
+            <label class="input-label" for="t-login-username">Username</label>
+            <input type="text" id="t-login-username" class="input-control" placeholder="e.g. prof_turing" required>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="t-login-password">Password</label>
+            <input type="password" id="t-login-password" class="input-control" placeholder="••••••••" required>
+          </div>
+
+          <button id="btn-t-login" class="btn btn-primary" style="width: 100%; min-height: 48px; margin-top: 0.35rem;">
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <div class="t-auth-footer">
+          <span>New faculty?</span>
+          <button id="btn-toggle-reg-modal" class="btn btn-sm t-inline-link">
+            Register Account
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TEACHER REGISTRATION MODAL -->
+    <div id="teacher-reg-modal" class="modal-backdrop">
+      <div class="modal-window">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
+          <h3 style="font-size: 1.3rem; margin: 0;">Register Faculty Account</h3>
+          <button id="btn-close-t-reg" class="modal-close-icon-btn" aria-label="Close modal">
+            <span class="material-symbols-outlined ms-sm">close</span>
+          </button>
+        </div>
+
+        <div id="t-reg-alert" class="alert-banner alert-error"></div>
+
+        <div class="input-group">
+          <label class="input-label" for="t-reg-name">Full Name &amp; Title</label>
+          <input type="text" id="t-reg-name" class="input-control" placeholder="e.g. Dr. Alan Turing" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="t-reg-user">Username</label>
+          <input type="text" id="t-reg-user" class="input-control" placeholder="e.g. aturing" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="t-reg-pass">Password</label>
+          <input type="password" id="t-reg-pass" class="input-control" placeholder="••••••••" required>
+        </div>
+
+        <div class="modal-actions-row" style="display: flex; gap: 0.65rem; margin-top: 1.1rem;">
+          <button id="btn-cancel-t-reg" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+          <button id="btn-submit-t-reg" class="btn btn-primary" style="flex: 1;">Create Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEACHER DASHBOARD (AUTHENTICATED) -->
+    <div id="teacher-dashboard" style="display: none;">
+      
+      <!-- Welcome Banner -->
+      <div class="card dash-welcome-card">
+        <div>
+          <span class="badge badge-lime" style="margin-bottom: 0.4rem;">Teacher Workspace</span>
+          <h2 id="teacher-greeting" style="font-size: 1.5rem; margin: 0;">Faculty Dashboard</h2>
+        </div>
+        <button id="btn-open-teacher-records" class="btn btn-primary" style="min-height: 44px;">
+          <span class="material-symbols-outlined ms-sm" style="color: var(--accent-lime);">receipt_long</span>
+          <span>Attendance Records</span>
+        </button>
+      </div>
+
+      <!-- KPI Metrics Ribbon -->
+      <div class="grid-cards" style="margin-bottom: 1.25rem;">
+        <div class="kpi-stat-card">
+          <div class="kpi-icon-box" style="background: var(--primary-light); color: var(--accent-forest); border: 1px solid var(--primary-border);">
+            <span class="material-symbols-outlined ms-lg">menu_book</span>
+          </div>
+          <div>
+            <div id="kpi-active-courses" style="font-size: 1.6rem; font-weight: 800; color: var(--text-heading);">0</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Active Courses</div>
+          </div>
+        </div>
+
+        <div class="kpi-stat-card">
+          <div class="kpi-icon-box" style="background: var(--t-forest); color: var(--accent-lime);">
+            <span class="material-symbols-outlined ms-lg">groups</span>
+          </div>
+          <div>
+            <div id="kpi-total-students" style="font-size: 1.6rem; font-weight: 800; color: var(--text-heading);">0</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Enrolled Students</div>
+          </div>
+        </div>
+
+        <div class="kpi-stat-card">
+          <div class="kpi-icon-box" style="background: var(--status-safe-bg); color: var(--status-safe); border: 1px solid var(--status-safe-border);">
+            <span class="material-symbols-outlined ms-lg">event_available</span>
+          </div>
+          <div>
+            <div id="kpi-sessions-conducted" style="font-size: 1.6rem; font-weight: 800; color: var(--text-heading);">0</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Class Sessions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Tabs -->
+      <div class="card dash-main-card">
+        <div class="tabs-header">
+          <button class="tab-btn active" data-target="tab-studio">
+            <span class="material-symbols-outlined ms-sm">qr_code_2</span>
+            <span>Attendance Studio</span>
+          </button>
+          <button class="tab-btn" data-target="tab-courses-mgr">
+            <span class="material-symbols-outlined ms-sm">menu_book</span>
+            <span>Courses</span>
+          </button>
+          <button class="tab-btn" data-target="tab-risk-radar">
+            <span class="material-symbols-outlined ms-sm">monitoring</span>
+            <span>Risk Radar</span>
+          </button>
+          <button class="tab-btn" data-target="tab-reports">
+            <span class="material-symbols-outlined ms-sm">download</span>
+            <span>Reports &amp; CSV</span>
+          </button>
+          <button class="tab-btn" data-target="tab-profile">
+            <span class="material-symbols-outlined ms-sm">settings</span>
+            <span>Profile Settings</span>
+          </button>
+          <button class="tab-btn" data-target="tab-student-requests">
+            <span class="material-symbols-outlined ms-sm">forum</span>
+            <span>Student Requests</span>
+            <span id="teacher-open-req-badge" class="badge badge-warning" style="display: none; margin-left: 0.2rem;">0</span>
+          </button>
+          <button class="tab-btn" data-target="tab-semester-upgrade">
+            <span class="material-symbols-outlined ms-sm">swap_horiz</span>
+            <span>Semester Upgrade</span>
+          </button>
+          <button class="tab-btn" data-target="tab-attendance-records">
+            <span class="material-symbols-outlined ms-sm">receipt_long</span>
+            <span>Attendance Records</span>
+          </button>
+        </div>
+
+        <!-- 1. Attendance Studio Tab -->
+        <div id="tab-studio" class="tab-pane active">
+          
+          <div style="max-width: 380px; margin-bottom: 1.25rem;">
+            <label class="input-label" for="studio-course-select">Active Course</label>
+            <select id="studio-course-select" class="input-control">
+              <option value="">-- Choose Course to Take Attendance --</option>
+            </select>
+          </div>
+
+          <div class="grid-cards">
+            
+            <!-- Live QR Projector Frame -->
+            <div class="card dash-subcard card-hover" style="text-align: center; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+                  <span class="badge badge-primary">Anti-Proxy QR</span>
+                  <span id="qr-session-badge" class="badge" style="background: #E2E8F0; color: #64748B;">
+                    <span class="pulse-dot" style="background: #94A3B8;"></span> Standby
+                  </span>
+                </div>
+                
+                <div id="qr-canvas-box" style="background: #FFFFFF; padding: 1rem; border-radius: 12px; border: 1px solid var(--border-light); display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 1rem; width: 220px; height: 220px; box-sizing: border-box;">
+                  <div id="qr-standby-placeholder" style="color: var(--text-muted); font-size: 0.82rem; padding: 0.5rem; text-align: center;">
+                    <span class="material-symbols-outlined ms-xl" style="display: block; margin: 0 auto 0.45rem; opacity: 0.45;">qr_code_2</span>
+                    <span>Tap Start Session</span>
+                  </div>
+                  <canvas id="qr-canvas" style="display: none; margin: 0 auto; max-width: 100%; height: auto;"></canvas>
+                </div>
+
+                <div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">SESSION PASSCODE</div>
+                  <div id="qr-token-display" style="font-family: monospace; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.15em; color: var(--primary);">--------</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 1rem;">
+                <button id="btn-toggle-qr-session" class="btn btn-primary" style="width: 100%;">
+                  <span class="material-symbols-outlined ms-sm" style="color: var(--accent-lime);">play_arrow</span>
+                  <span>Start Live QR Session</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Group Photo Optical Recognition -->
+            <div class="card dash-subcard card-hover" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                  <span class="material-symbols-outlined ms-sm" style="color: var(--accent-forest);">photo_camera</span>
+                  <h3 style="font-size: 1.05rem; margin: 0;">Multi-Face Scanner</h3>
+                </div>
+
+                <div class="input-group">
+                  <label class="input-label" for="multi-face-file">Classroom Photo</label>
+                  <input type="file" id="multi-face-file" class="input-control" accept="image/*">
+                </div>
+              </div>
+
+              <div>
+                <button id="btn-process-multi-face" class="btn btn-secondary" style="width: 100%;">
+                  <span class="material-symbols-outlined ms-sm">upload_file</span>
+                  <span>Run Multi-Face Recognition</span>
+                </button>
+                <div id="multi-face-results" style="margin-top: 0.9rem; font-size: 0.85rem;"></div>
+              </div>
+            </div>
+
+            <!-- AI Acoustic Voice Roll-Call -->
+            <div class="card dash-subcard card-hover" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                  <span class="material-symbols-outlined ms-sm" style="color: var(--accent-forest);">mic</span>
+                  <h3 style="font-size: 1.05rem; margin: 0;">Voice Roll-Call</h3>
+                </div>
+
+                <div class="input-group">
+                  <label class="input-label" for="voice-rollcall-file">Roll-Call Audio</label>
+                  <input type="file" id="voice-rollcall-file" class="input-control" accept="audio/*">
+                </div>
+              </div>
+
+              <div>
+                <button id="btn-process-voice-rollcall" class="btn btn-secondary" style="width: 100%;">
+                  <span class="material-symbols-outlined ms-sm">graphic_eq</span>
+                  <span>Run Voice Roll-Call Recognition</span>
+                </button>
+                <div id="voice-rollcall-results" style="margin-top: 0.9rem; font-size: 0.85rem;"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 2. Course Management Tab -->
+        <div id="tab-courses-mgr" class="tab-pane">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.7rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">Courses</h3>
+            <div class="courses-toolbar" style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+              <select id="t-delete-semester-select" class="input-control" style="max-width: 170px; min-height: 38px; padding: 0.42rem 0.65rem; font-size: 0.84rem; display: none;">
+                <option value="">-- Semester --</option>
+              </select>
+              <button type="button" id="btn-delete-semester" class="btn btn-danger btn-sm" style="display: none;">
+                <span class="material-symbols-outlined ms-xs">delete</span>
+                <span>Delete Semester</span>
+              </button>
+              <button id="btn-open-create-course" class="btn btn-primary btn-sm">
+                <span class="material-symbols-outlined ms-xs" style="color: var(--accent-lime);">add</span>
+                <span>Create Course</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="courses-mgr-sem-bar" style="display: none; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; padding: 0.65rem 0.9rem;"></div>
+
+          <div id="teacher-courses-grid" class="grid-cards"></div>
+        </div>
+
+        <!-- 3. Risk Radar Tab -->
+        <div id="tab-risk-radar" class="tab-pane">
+          <div style="margin-bottom: 1.15rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.7rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">Risk Radar</h3>
+            <select id="radar-course-select" class="input-control" style="max-width: 260px;"></select>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Attendance Rate</th>
+                  <th>Trend Vector</th>
+                  <th>Risk Tier</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody id="risk-radar-tbody">
+                <tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Select a course.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. Reports & CSV Tab -->
+        <div id="tab-reports" class="tab-pane">
+          <div class="card dash-subcard" style="max-width: 480px; margin: 0 auto; text-align: center;">
+            <div class="icon-box-badge" style="background: var(--primary-light); color: var(--accent-forest); border: 1px solid var(--primary-border); margin: 0 auto 0.85rem;">
+              <span class="material-symbols-outlined ms-lg">download</span>
+            </div>
+            <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Export CSV Report</h3>
+
+            <div class="input-group" style="text-align: left;">
+              <label class="input-label" for="export-course-select">Course</label>
+              <select id="export-course-select" class="input-control"></select>
+            </div>
+
+            <button id="btn-export-csv" class="btn btn-primary" style="width: 100%;">
+              <span class="material-symbols-outlined ms-sm">download</span>
+              <span>Download CSV Report</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Profile Settings Tab -->
+        <div id="tab-profile" class="tab-pane">
+          <div class="card dash-subcard" style="max-width: 500px; margin: 0 auto;">
+            <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.25rem;">
+              <div class="icon-box-badge" style="background: var(--primary-light); color: var(--accent-forest); border: 1px solid var(--primary-border);">
+                <span class="material-symbols-outlined ms-lg">settings</span>
+              </div>
+              <h3 style="font-size: 1.2rem; margin: 0;">Profile Settings</h3>
+            </div>
+
+            <div id="prof-alert-banner" class="alert-banner alert-error"></div>
+
+            <form id="teacher-profile-form" onsubmit="return false;">
+              <div class="input-group">
+                <label class="input-label" for="prof-name">Full Name &amp; Title</label>
+                <input type="text" id="prof-name" class="input-control" required>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="prof-username">Username</label>
+                <input type="text" id="prof-username" class="input-control" required>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="prof-dept">Department</label>
+                <input type="text" id="prof-dept" class="input-control" placeholder="e.g. Computer Science">
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="prof-contact">Email / Contact</label>
+                <input type="text" id="prof-contact" class="input-control" placeholder="e.g. prof@university.edu">
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="prof-new-pass">New Password</label>
+                <input type="password" id="prof-new-pass" class="input-control" placeholder="Leave blank to keep current">
+              </div>
+
+              <button id="btn-save-profile" class="btn btn-primary" style="width: 100%; margin-top: 0.35rem;">
+                <span class="material-symbols-outlined ms-sm">save</span>
+                <span>Save Profile Changes</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 6. Student Requests Tab -->
+        <div id="tab-student-requests" class="tab-pane">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.15rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">Student Requests</h3>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <select id="t-requests-filter" class="input-control" style="max-width: 165px; min-height: 38px; padding: 0.42rem 0.7rem;">
+                <option value="all">All Requests</option>
+                <option value="open">Open Only</option>
+                <option value="resolved">Resolved Only</option>
+              </select>
+              <button id="btn-refresh-t-requests" class="btn btn-secondary btn-sm">
+                <span class="material-symbols-outlined ms-xs">refresh</span>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="t-requests-list" style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Loading...</div>
+          </div>
+        </div>
+
+        <!-- 7. Semester Upgrade & Transition Tab -->
+        <div id="tab-semester-upgrade" class="tab-pane">
+          <div class="grid-cards" style="align-items: start;">
+            
+            <!-- Send Transition Request Form -->
+            <div class="card dash-subcard">
+              <h3 style="font-size: 1.05rem; margin-bottom: 1rem;">Semester Upgrade</h3>
+
+              <div id="sem-upg-alert" class="alert-banner alert-error"></div>
+
+              <div class="input-group">
+                <label class="input-label" for="sem-upg-target">Target Semester</label>
+                <select id="sem-upg-target" class="input-control">
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                  <option value="3">Semester 3</option>
+                  <option value="4">Semester 4</option>
+                  <option value="5">Semester 5</option>
+                  <option value="6" selected>Semester 6</option>
+                  <option value="7">Semester 7</option>
+                  <option value="8">Semester 8</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.42rem; gap: 0.5rem; flex-wrap: wrap;">
+                  <label class="input-label" style="margin: 0;">Subjects</label>
+                  <button type="button" id="btn-sem-upg-new-course" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.65rem; font-size: 0.76rem; min-height: 32px;">
+                    <span class="material-symbols-outlined ms-xs">add</span>
+                    <span>New Course</span>
+                  </button>
+                </div>
+                <div id="sem-upg-subjects-list" style="background: var(--t-bg-soft); border: 1px solid var(--t-border); border-radius: 10px; padding: 0.65rem; max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.45rem;">
+                  <div style="color: var(--text-muted); font-size: 0.82rem;">Loading...</div>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.42rem;">
+                  <label class="input-label" style="margin: 0;">Students</label>
+                  <label style="font-size: 0.78rem; color: var(--t-forest-mid); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;">
+                    <input type="checkbox" id="sem-upg-select-all"> Select All
+                  </label>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                  <input type="text" id="sem-upg-student-search" class="input-control" placeholder="Search name or enrollment" style="flex: 2; min-width: 140px; min-height: 40px; padding: 0.45rem 0.75rem; font-size: 0.86rem;">
+                  <select id="sem-upg-student-sem-filter" class="input-control" style="flex: 1; min-width: 100px; min-height: 40px; padding: 0.45rem 0.6rem; font-size: 0.86rem;">
+                    <option value="all">All Sems</option>
+                  </select>
+                </div>
+                <div id="sem-upg-students-list" style="background: var(--t-bg-soft); border: 1px solid var(--t-border); border-radius: 10px; padding: 0.65rem; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.45rem;">
+                  <div style="color: var(--text-muted); font-size: 0.82rem;">Loading...</div>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="sem-upg-message">Message (Optional)</label>
+                <textarea id="sem-upg-message" class="input-control" rows="2" maxlength="500" placeholder="Optional note"></textarea>
+              </div>
+
+              <button id="btn-send-sem-upgrade" class="btn btn-primary" style="width: 100%;">
+                <span class="material-symbols-outlined ms-sm">send</span>
+                <span>Send Semester Transition Request</span>
+              </button>
+            </div>
+
+            <!-- Sent Requests Status List -->
+            <div class="card dash-subcard">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.95rem;">
+                <h3 style="font-size: 1.05rem; margin: 0;">Sent Requests</h3>
+                <button id="btn-refresh-sem-upg" class="btn btn-secondary btn-sm">
+                  <span class="material-symbols-outlined ms-xs">refresh</span>
+                  <span>Refresh</span>
+                </button>
+              </div>
+
+              <div id="sem-upg-sent-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="text-align: center; color: var(--text-muted); font-size: 0.84rem; padding: 1.5rem 0;">Loading...</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 8. Teacher-Scoped Attendance Records Tab -->
+        <div id="tab-attendance-records" class="tab-pane">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.9rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">Attendance Records</h3>
+            <div class="records-toolbar" style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+              <select id="t-records-subject-filter" class="input-control" style="max-width: 240px; min-height: 38px; padding: 0.42rem 0.7rem;">
+                <option value="">All My Courses</option>
+              </select>
+              <button type="button" id="btn-refresh-t-records" class="btn btn-secondary btn-sm">
+                <span class="material-symbols-outlined ms-xs">refresh</span>
+                <span>Refresh</span>
+              </button>
+              <button type="button" id="btn-download-t-records-csv" class="btn btn-primary btn-sm">
+                <span class="material-symbols-outlined ms-xs">download</span>
+                <span>Download Report (CSV)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Semester Filter Buttons -->
+          <div class="t-records-sem-bar-wrap" style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; padding: 0.65rem 0.9rem;">
+            <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Semester</span>
+            <div id="t-records-semester-bar" style="display: flex; gap: 0.4rem; flex-wrap: wrap;"></div>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Subject (Code &amp; Name)</th>
+                  <th>Student</th>
+                  <th>Marked Through</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="t-records-tbody">
+                <tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PHOTO ATTENDANCE REVIEW & CONFIRM MODAL -->
+    <div id="photo-review-modal" class="modal-backdrop">
+      <div class="modal-window" style="max-width: 640px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.85rem;">
+          <div>
+            <h3 style="font-size: 1.2rem; margin: 0;">Review Photo Attendance</h3>
+            <p id="photo-review-summary" style="font-size: 0.84rem; color: var(--text-muted); margin: 0.25rem 0 0;"></p>
+          </div>
+          <button id="btn-close-photo-review" class="modal-close-icon-btn" aria-label="Close modal">
+            <span class="material-symbols-outlined ms-sm">close</span>
+          </button>
+        </div>
+
+        <div id="photo-review-alert" class="alert-banner alert-error"></div>
+
+        <div class="data-table-container" style="max-height: 340px; overflow-y: auto; margin-bottom: 1rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Enrollment No.</th>
+                <th>Status</th>
+                <th>Toggle</th>
+              </tr>
+            </thead>
+            <tbody id="photo-review-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="modal-actions-row" style="display: flex; gap: 0.65rem;">
+          <button type="button" id="btn-discard-photo-review" class="btn btn-secondary" style="flex: 1;">Discard / Cancel</button>
+          <button type="button" id="btn-confirm-photo-review" class="btn btn-primary" style="flex: 1;">Confirm &amp; Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COURSE ROSTER MANAGEMENT MODAL -->
+    <div id="course-roster-modal" class="modal-backdrop">
+      <div class="modal-window" style="max-width: 600px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.85rem;">
+          <div>
+            <h3 id="roster-modal-title" style="font-size: 1.2rem; margin: 0;">Course Roster</h3>
+            <p id="roster-modal-subtitle" style="font-size: 0.84rem; color: var(--text-muted); margin: 0.25rem 0 0;"></p>
+          </div>
+          <button id="btn-close-roster-modal" class="modal-close-icon-btn" aria-label="Close modal">
+            <span class="material-symbols-outlined ms-sm">close</span>
+          </button>
+        </div>
+
+        <div id="roster-modal-alert" class="alert-banner alert-error"></div>
+
+        <div style="display: flex; gap: 0.55rem; margin-bottom: 1rem; flex-wrap: wrap;">
+          <select id="roster-add-student-select" class="input-control" style="flex: 1; min-width: 200px;">
+            <option value="">-- Select Student to Enroll --</option>
+          </select>
+          <button type="button" id="btn-roster-enroll-student" class="btn btn-primary btn-sm">Enroll Student</button>
+        </div>
+
+        <div class="data-table-container" style="max-height: 300px; overflow-y: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Enrollment No.</th>
+                <th>Semester</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="roster-enrolled-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE COURSE MODAL -->
+    <div id="create-course-modal" class="modal-backdrop">
+      <div class="modal-window">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem;">
+          <h3 style="font-size: 1.25rem; margin: 0;">Create Course</h3>
+          <button id="btn-close-course-modal" class="modal-close-icon-btn" aria-label="Close modal">
+            <span class="material-symbols-outlined ms-sm">close</span>
+          </button>
+        </div>
+
+        <div id="create-course-alert" class="alert-banner alert-error"></div>
+
+        <div class="input-group">
+          <label class="input-label" for="c-name">Course Name</label>
+          <input type="text" id="c-name" class="input-control" placeholder="e.g. Advanced Algorithms" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="c-code">Subject Code</label>
+          <input type="text" id="c-code" class="input-control" maxlength="100" placeholder="e.g. CS-401" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="c-sec">Section</label>
+          <input type="text" id="c-sec" class="input-control" placeholder="e.g. A" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="c-semester">Semester (Optional)</label>
+          <select id="c-semester" class="input-control">
+            <option value="">-- Select Semester --</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+
+        <div class="modal-actions-row" style="display: flex; gap: 0.65rem; margin-top: 1.05rem;">
+          <button id="btn-cancel-course" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+          <button id="btn-submit-course" class="btn btn-primary" style="flex: 1;">Create Course</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/api.js?v=2"></script>
+  <script>
+    let activeTeacher = null;
+    let qrRefreshInterval = null;
+    let teacherCoursesCache = [];
+
+    // Auto-Restore Active Session with Expiry Guard (OWASP 2025 Standard)
+    const savedTeacher = SnapClass.session.get('snapclass_teacher');
+    if (savedTeacher) {
+      activeTeacher = savedTeacher;
+      document.getElementById('teacher-auth-view').style.display = 'none';
+      document.getElementById('teacher-dashboard').style.display = 'block';
+      document.getElementById('btn-header-t-logout').style.display = 'inline-flex';
+      initTeacherDashboard();
+    }
+
+    // Login Form
+    const btnLogin = document.getElementById('btn-t-login');
+    btnLogin.addEventListener('click', async () => {
+      const uInput = document.getElementById('t-login-username');
+      const pInput = document.getElementById('t-login-password');
+
+      const isUValid = SnapClass.validateInput(uInput, val => val.trim().length >= 2, 'Enter username');
+      const isPValid = SnapClass.validateInput(pInput, val => val.trim().length >= 3, 'Enter password');
+      if (!isUValid || !isPValid) return;
+
+      SnapClass.setLoading(btnLogin, true);
+      SnapClass.hideAlert('teacher-auth-alert');
+
+      try {
+        const res = await SnapClass.postJson('/auth/teacher/login', {
+          username: uInput.value.trim(),
+          password: pInput.value.trim()
+        });
+
+        if (res.success && res.teacher) {
+          activeTeacher = res.teacher;
+          // Secure 8-hour cryptographic session envelope
+          SnapClass.session.save('snapclass_teacher', res.teacher, res.token, 480);
+          SnapClass.showToast(`Welcome back, ${res.teacher.name}!`, 'success');
+          document.getElementById('teacher-auth-view').style.display = 'none';
+          document.getElementById('teacher-dashboard').style.display = 'block';
+          document.getElementById('btn-header-t-logout').style.display = 'inline-flex';
+          initTeacherDashboard();
+        }
+      } catch (err) {
+        SnapClass.showAlert('teacher-auth-alert', err.message || 'Login failed.', 'error');
+      } finally {
+        SnapClass.setLoading(btnLogin, false, 'Sign In to Faculty Studio');
+      }
+    });
+
+    // Registration Modal
+    const regModal = document.getElementById('teacher-reg-modal');
+    document.getElementById('btn-toggle-reg-modal').addEventListener('click', () => regModal.classList.add('active'));
+    document.getElementById('btn-close-t-reg').addEventListener('click', () => regModal.classList.remove('active'));
+    document.getElementById('btn-cancel-t-reg').addEventListener('click', () => regModal.classList.remove('active'));
+
+    document.getElementById('btn-submit-t-reg').addEventListener('click', async () => {
+      const name = document.getElementById('t-reg-name').value.trim();
+      const user = document.getElementById('t-reg-user').value.trim();
+      const pass = document.getElementById('t-reg-pass').value.trim();
+
+      if (!name || !user || !pass) {
+        return SnapClass.showAlert('t-reg-alert', 'All fields are required.', 'error');
+      }
+
+      const btn = document.getElementById('btn-submit-t-reg');
+      SnapClass.setLoading(btn, true);
+
+      try {
+        const res = await SnapClass.postJson('/auth/teacher/register', { name, username: user, password: pass });
+        if (res.success) {
+          SnapClass.showToast('Faculty Account Created! You can now sign in.', 'success');
+          regModal.classList.remove('active');
+        }
+      } catch (err) {
+        SnapClass.showAlert('t-reg-alert', err.message || 'Registration failed.', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Create Account');
+      }
+    });
+
+    // Dashboard Init
+    async function initTeacherDashboard() {
+      if (!activeTeacher) return;
+      document.getElementById('teacher-greeting').textContent = `${activeTeacher.name}'s Studio`;
+      populateProfileForm();
+      await Promise.all([
+        loadTeacherCourses(),
+        loadTeacherRequests(),
+        loadTeacherSemesterUpgradeData(),
+        loadTeacherAttendanceRecords()
+      ]);
+    }
+
+    function populateProfileForm() {
+      if (!activeTeacher) return;
+      document.getElementById('prof-name').value = activeTeacher.name || '';
+      document.getElementById('prof-username').value = activeTeacher.username || '';
+      document.getElementById('prof-dept').value = activeTeacher.department || '';
+      document.getElementById('prof-contact').value = activeTeacher.contact || '';
+    }
+
+    // Save Profile Settings
+    document.getElementById('btn-save-profile').addEventListener('click', async () => {
+      if (!activeTeacher) return;
+      const btn = document.getElementById('btn-save-profile');
+      SnapClass.setLoading(btn, true);
+      SnapClass.hideAlert('prof-alert-banner');
+
+      const name = document.getElementById('prof-name').value.trim();
+      const username = document.getElementById('prof-username').value.trim();
+      const department = document.getElementById('prof-dept').value.trim();
+      const contact = document.getElementById('prof-contact').value.trim();
+      const newPass = document.getElementById('prof-new-pass').value.trim();
+
+      try {
+        const payload = { name, username, department, contact };
+        if (newPass) payload.password = newPass;
+
+        const res = await SnapClass.putJson(`/auth/teacher/profile/${activeTeacher.teacher_id}`, payload);
+        if (res.success && res.teacher) {
+          activeTeacher = res.teacher;
+          SnapClass.session.save('snapclass_teacher', res.teacher, SnapClass.session.getToken('snapclass_teacher'), 480);
+          document.getElementById('teacher-greeting').textContent = `${activeTeacher.name}'s Studio`;
+          SnapClass.showToast('Profile settings updated successfully.', 'success');
+        }
+      } catch (err) {
+        SnapClass.showAlert('prof-alert-banner', err.message || 'Could not update profile.', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Save Profile Changes');
+      }
+    });
+
+    async function loadTeacherCourses() {
+      try {
+        const res = await SnapClass.get(`/subjects/teacher/${activeTeacher.teacher_id}`);
+        teacherCoursesCache = res.data || [];
+        const summary = res.summary || {};
+
+        document.getElementById('kpi-active-courses').textContent =
+          summary.active_courses !== undefined ? summary.active_courses : teacherCoursesCache.length;
+        document.getElementById('kpi-total-students').textContent =
+          summary.enrolled_students !== undefined
+            ? summary.enrolled_students
+            : teacherCoursesCache.reduce((acc, c) => acc + Number(c.total_students || 0), 0);
+        document.getElementById('kpi-sessions-conducted').textContent =
+          summary.class_sessions !== undefined
+            ? summary.class_sessions
+            : teacherCoursesCache.reduce((acc, c) => acc + Number(c.total_classes || 0), 0);
+
+        // Select options
+        const studioSel = document.getElementById('studio-course-select');
+        const radarSel = document.getElementById('radar-course-select');
+        const exportSel = document.getElementById('export-course-select');
+
+        studioSel.innerHTML = '<option value="">-- Choose Course to Take Attendance --</option>';
+        radarSel.innerHTML = '<option value="">-- Select Course --</option>';
+        exportSel.innerHTML = '<option value="">-- Select Course --</option>';
+
+        teacherCoursesCache.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = String(c.subject_id);
+          opt.textContent = `${c.name} (${c.subject_code} - Sec ${c.section})`;
+          studioSel.appendChild(opt.cloneNode(true));
+          radarSel.appendChild(opt.cloneNode(true));
+          exportSel.appendChild(opt);
+        });
+
+        // Semester filter + Delete Semester controls for Course Offerings tab
+        renderCourseManagementSemesterControls();
+        renderTeacherCourseCards();
+        renderSemUpgradeSubjects();
+        renderTeacherRecordsSemesterBar();
+        populateTeacherRecordsSubjectFilter();
+      } catch (err) {
+        SnapClass.showToast('Could not load course list', 'error');
+      }
+    }
+
+    let selectedCourseMgrSemester = 'all';
+
+    function renderCourseManagementSemesterControls() {
+      const semBar = document.getElementById('courses-mgr-sem-bar');
+      const delSel = document.getElementById('t-delete-semester-select');
+      const delBtn = document.getElementById('btn-delete-semester');
+      if (!semBar || !delSel || !delBtn) return;
+
+      const semSet = new Set();
+      (teacherCoursesCache || []).forEach(c => {
+        const tok = normalizeTeacherSemToken(c.semester);
+        if (tok) semSet.add(tok);
+      });
+      const semesters = [...semSet].sort((a, b) => {
+        const na = Number(a), nb = Number(b);
+        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+        return a.localeCompare(b);
+      });
+
+      if (selectedCourseMgrSemester !== 'all' && !semesters.includes(selectedCourseMgrSemester)) {
+        selectedCourseMgrSemester = 'all';
+      }
+
+      if (semesters.length === 0) {
+        semBar.style.display = 'none';
+        delSel.style.display = 'none';
+        delBtn.style.display = 'none';
+        delSel.innerHTML = '<option value="">-- Semester --</option>';
+        return;
+      }
+
+      semBar.style.display = 'flex';
+      semBar.innerHTML = '<span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Filter Semester:</span>';
+      const addPill = (val, label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = selectedCourseMgrSemester === val ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          selectedCourseMgrSemester = val;
+          if (val !== 'all') delSel.value = val;
+          renderCourseManagementSemesterControls();
+          renderTeacherCourseCards();
+        });
+        semBar.appendChild(btn);
+      };
+      addPill('all', 'All Semesters');
+      semesters.forEach(s => addPill(s, /^\d+$/.test(s) ? `Semester ${s}` : s));
+
+      const prevDel = delSel.value;
+      delSel.innerHTML = '';
+      semesters.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = /^\d+$/.test(s) ? `Semester ${s}` : s;
+        delSel.appendChild(opt);
+      });
+      if (selectedCourseMgrSemester !== 'all' && semesters.includes(selectedCourseMgrSemester)) {
+        delSel.value = selectedCourseMgrSemester;
+      } else if (semesters.includes(prevDel)) {
+        delSel.value = prevDel;
+      }
+      delSel.style.display = 'inline-block';
+      delBtn.style.display = 'inline-flex';
+    }
+
+    function renderTeacherCourseCards() {
+      const grid = document.getElementById('teacher-courses-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const filtered = (teacherCoursesCache || []).filter(c => {
+        if (selectedCourseMgrSemester === 'all') return true;
+        return normalizeTeacherSemToken(c.semester) === selectedCourseMgrSemester;
+      });
+
+      if (filtered.length === 0) {
+        const msg = teacherCoursesCache.length === 0
+          ? 'No courses created yet. Tap Create Course above!'
+          : `No courses found for Semester ${SnapClass.escapeHtml(selectedCourseMgrSemester)}.`;
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">${msg}</div>`;
+        return;
+      }
+
+      filtered.forEach(c => {
+        const semBadge = c.semester ? `<span class="badge badge-primary">Sem ${SnapClass.escapeHtml(c.semester)}</span>` : '';
+        const card = document.createElement('div');
+        card.className = 'card card-hover';
+        card.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; gap: 0.35rem; flex-wrap: wrap;">
+            <span class="badge badge-primary">${SnapClass.escapeHtml(c.subject_code)}</span>
+            <div style="display: flex; gap: 0.35rem;">
+              ${semBadge}
+              <span class="badge" style="background: var(--surface-subtle);">Sec ${SnapClass.escapeHtml(c.section)}</span>
+            </div>
+          </div>
+          <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">${SnapClass.escapeHtml(c.name)}</h4>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Course Roster Code: <strong>#${Number(c.subject_id)}</strong> • ${Number(c.total_students || 0)} Students • ${Number(c.total_classes || 0)} Sessions
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button onclick="openCourseRosterModal(${Number(c.subject_id)})" class="btn btn-secondary btn-sm" style="flex: 1;">
+              Manage Roster
+            </button>
+            <button onclick="deleteCourse(${Number(c.subject_id)})" class="btn btn-danger btn-sm" style="flex: 1;">
+              Delete
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // QR Code Engine Controls
+    const btnToggleQr = document.getElementById('btn-toggle-qr-session');
+    const qrBadge = document.getElementById('qr-session-badge');
+    const qrPlaceholder = document.getElementById('qr-standby-placeholder');
+    const qrCanvas = document.getElementById('qr-canvas');
+    const qrTokenDisplay = document.getElementById('qr-token-display');
+
+    function stopQrCycle() {
+      if (qrRefreshInterval) {
+        clearInterval(qrRefreshInterval);
+        qrRefreshInterval = null;
+      }
+      qrBadge.className = 'badge';
+      qrBadge.style.background = '#E2E8F0';
+      qrBadge.style.color = '#64748B';
+      qrBadge.innerHTML = '<span class="pulse-dot" style="background: #94A3B8;"></span> Standby';
+      btnToggleQr.className = 'btn btn-primary';
+      btnToggleQr.innerHTML = `
+        <span class="material-symbols-outlined ms-sm" style="color: var(--accent-lime);">play_arrow</span>
+        <span>Start Live QR Session</span>
+      `;
+      qrCanvas.style.display = 'none';
+      qrPlaceholder.style.display = 'block';
+      qrTokenDisplay.textContent = '--------';
+    }
+
+    function startQrCycle() {
+      const sel = document.getElementById('studio-course-select');
+      const subjectId = sel.value;
+      if (!subjectId) {
+        SnapClass.showToast('Please choose a course session first.', 'warning');
+        return;
+      }
+
+      if (qrRefreshInterval) clearInterval(qrRefreshInterval);
+      
+      qrPlaceholder.style.display = 'none';
+      qrCanvas.style.display = 'block';
+      qrBadge.className = 'badge badge-safe';
+      qrBadge.style.background = '';
+      qrBadge.style.color = '';
+      qrBadge.innerHTML = '<span class="pulse-dot"></span> Live (5s Rotating)';
+      btnToggleQr.className = 'btn btn-danger';
+      btnToggleQr.innerHTML = `
+        <span class="material-symbols-outlined ms-sm">stop</span>
+        <span>Stop QR Session</span>
+      `;
+
+      refreshQrCode();
+      qrRefreshInterval = setInterval(refreshQrCode, 5000);
+      SnapClass.showToast('Live anti-proxy QR session started.', 'success');
+    }
+
+    btnToggleQr.addEventListener('click', () => {
+      if (qrRefreshInterval) {
+        stopQrCycle();
+        SnapClass.showToast('QR session paused.', 'info');
+      } else {
+        startQrCycle();
+      }
+    });
+
+    async function refreshQrCode() {
+      const sel = document.getElementById('studio-course-select');
+      const subjectId = sel.value;
+      if (!subjectId) {
+        stopQrCycle();
+        return;
+      }
+
+      try {
+        const res = await SnapClass.get(`/attendance/qr-token?subject_id=${subjectId}`);
+        if (res.token) {
+          qrTokenDisplay.textContent = res.token;
+          const qrPayload = JSON.stringify({ subject_id: parseInt(subjectId), token: res.token });
+          QRCode.toCanvas(qrCanvas, qrPayload, {
+            width: 190,
+            margin: 1,
+            color: { dark: '#0E1111', light: '#FFFFFF' }
+          });
+        }
+      } catch (e) {
+        console.warn('QR token refresh error:', e);
+      }
+    }
+
+    document.getElementById('studio-course-select').addEventListener('change', () => {
+      if (qrRefreshInterval) {
+        refreshQrCode();
+      } else {
+        stopQrCycle();
+      }
+    });
+
+    // Pause QR when switching tabs to eliminate background traffic
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        if (target !== 'tab-studio' && qrRefreshInterval) {
+          stopQrCycle();
+        }
+      });
+    });
+
+    // Multi-Face Recognition (Preview -> Review Modal -> Confirm & Save)
+    let pendingPhotoReview = null;
+
+    document.getElementById('btn-process-multi-face').addEventListener('click', async () => {
+      const sel = document.getElementById('studio-course-select');
+      const fileInput = document.getElementById('multi-face-file');
+
+      if (!sel.value) return SnapClass.showToast('Select a course first', 'warning');
+      if (!fileInput.files[0]) return SnapClass.showToast('Please select a photo file', 'warning');
+
+      const btn = document.getElementById('btn-process-multi-face');
+      const resultsEl = document.getElementById('multi-face-results');
+      SnapClass.setLoading(btn, true);
+
+      try {
+        const formData = new FormData();
+        formData.append('subject_id', sel.value);
+        formData.append('image', fileInput.files[0]);
+        formData.append('commit', 'false');
+
+        const res = await SnapClass.postForm('/attendance/photo-preview', formData);
+        const reviewList = (res.review_list || []).map(item => ({ ...item }));
+        pendingPhotoReview = {
+          subject_id: parseInt(sel.value, 10),
+          faces_detected: Number(res.faces_detected || 0),
+          entries: reviewList
+        };
+        resultsEl.innerHTML = '';
+        openPhotoReviewModal();
+      } catch (err) {
+        const msg = err.message || 'Face recognition failed';
+        resultsEl.innerHTML = `<div class="alert-banner alert-error active">${SnapClass.escapeHtml(msg)}</div>`;
+        SnapClass.showToast(msg, 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Run Multi-Face Recognition');
+      }
+    });
+
+    function openPhotoReviewModal() {
+      if (!pendingPhotoReview) return;
+      SnapClass.hideAlert('photo-review-alert');
+      renderPhotoReviewRows();
+      document.getElementById('photo-review-modal').classList.add('active');
+    }
+
+    function closePhotoReviewModal() {
+      document.getElementById('photo-review-modal').classList.remove('active');
+      pendingPhotoReview = null;
+    }
+
+    function renderPhotoReviewRows() {
+      if (!pendingPhotoReview) return;
+      const entries = pendingPhotoReview.entries || [];
+      const presentCnt = entries.filter(e => e.is_present).length;
+      const absentCnt = entries.length - presentCnt;
+      document.getElementById('photo-review-summary').textContent =
+        `Detected Faces: ${pendingPhotoReview.faces_detected} • Present: ${presentCnt} • Absent: ${absentCnt}`;
+
+      const tbody = document.getElementById('photo-review-tbody');
+      tbody.innerHTML = '';
+      if (entries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1rem; color:var(--text-muted);">No enrolled students found.</td></tr>';
+        return;
+      }
+
+      entries.forEach((entry, idx) => {
+        const isLockedToday = Boolean(entry.already_marked_today);
+        const lockBadge = isLockedToday
+          ? `<div style="font-size:0.72rem; color:var(--primary); font-weight:600; margin-top:0.15rem;">Already marked today (${SnapClass.escapeHtml(entry.existing_method_label || 'Saved')})</div>`
+          : '';
+        const toggleBtn = isLockedToday
+          ? `<span class="badge" style="background:var(--surface-subtle); color:var(--text-muted);">First Entry Kept</span>`
+          : `<button type="button" class="btn btn-secondary btn-sm" onclick="togglePhotoReviewEntry(${idx})">Mark ${entry.is_present ? 'Absent' : 'Present'}</button>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <strong>${SnapClass.escapeHtml(entry.name)}</strong>
+            ${lockBadge}
+          </td>
+          <td style="font-family:monospace; font-size:0.82rem;">${SnapClass.escapeHtml(entry.enrollment_number || '--')}</td>
+          <td><span class="badge ${entry.is_present ? 'badge-safe' : 'badge-critical'}">${entry.is_present ? 'Present' : 'Absent'}</span></td>
+          <td>${toggleBtn}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.togglePhotoReviewEntry = (idx) => {
+      if (!pendingPhotoReview || !pendingPhotoReview.entries[idx]) return;
+      pendingPhotoReview.entries[idx].is_present = !pendingPhotoReview.entries[idx].is_present;
+      renderPhotoReviewRows();
+    };
+
+    document.getElementById('btn-close-photo-review').addEventListener('click', closePhotoReviewModal);
+    document.getElementById('btn-discard-photo-review').addEventListener('click', () => {
+      closePhotoReviewModal();
+      SnapClass.showToast('Photo attendance discarded. No records were saved.', 'info');
+    });
+
+    document.getElementById('btn-confirm-photo-review').addEventListener('click', async () => {
+      if (!pendingPhotoReview || !pendingPhotoReview.entries.length) return;
+      const btn = document.getElementById('btn-confirm-photo-review');
+      SnapClass.setLoading(btn, true);
+      SnapClass.hideAlert('photo-review-alert');
+
+      try {
+        const res = await SnapClass.postJson('/attendance/photo-confirm', {
+          subject_id: pendingPhotoReview.subject_id,
+          entries: pendingPhotoReview.entries.map(e => ({
+            student_id: e.student_id,
+            is_present: Boolean(e.is_present)
+          }))
+        }, { tokenKey: 'snapclass_teacher' });
+
+        if (res.success) {
+          const resultsEl = document.getElementById('multi-face-results');
+          resultsEl.innerHTML = `
+            <div class="alert-banner alert-success active">
+              ${SnapClass.escapeHtml(res.message || 'Photo attendance confirmed and saved!')}
+            </div>
+          `;
+          SnapClass.showToast(res.message || 'Photo attendance saved!', 'success');
+          closePhotoReviewModal();
+          loadTeacherCourses();
+          loadTeacherAttendanceRecords();
+        }
+      } catch (err) {
+        SnapClass.showAlert('photo-review-alert', err.message || 'Unable to save photo attendance.', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Confirm & Save');
+      }
+    });
+
+    // Voice Roll-Call Recognition
+    document.getElementById('btn-process-voice-rollcall').addEventListener('click', async () => {
+      const sel = document.getElementById('studio-course-select');
+      const fileInput = document.getElementById('voice-rollcall-file');
+
+      if (!sel.value) return SnapClass.showToast('Select a course first', 'warning');
+      if (!fileInput.files[0]) return SnapClass.showToast('Please select or record an audio file', 'warning');
+
+      const btn = document.getElementById('btn-process-voice-rollcall');
+      SnapClass.setLoading(btn, true);
+
+      try {
+        const formData = new FormData();
+        formData.append('subject_id', sel.value);
+        formData.append('audio', fileInput.files[0]);
+
+        const res = await SnapClass.postForm('/attendance/recognize-voice', formData);
+        const resultsEl = document.getElementById('voice-rollcall-results');
+
+        const detectedCount = res.detected_students ? res.detected_students.length : 0;
+        const absentCount = res.absent_ids ? res.absent_ids.length : 0;
+
+        let detectedNames = '';
+        if (res.detected_students && res.detected_students.length > 0) {
+          detectedNames = '<ul style="margin: 0.5rem 0 0 1.25rem; font-size: 0.8rem;">' +
+            res.detected_students.map(s => `<li><strong>${SnapClass.escapeHtml(s.name)}</strong> (${Number(s.confidence) || 0}% match)</li>`).join('') +
+            '</ul>';
+        }
+
+        resultsEl.innerHTML = `
+          <div class="alert-banner alert-success active" style="margin-top: 0.5rem;">
+            ${SnapClass.escapeHtml(res.message || `Acoustic AI identified ${detectedCount} speakers (${absentCount} absent). Attendance saved!`)}
+            ${detectedNames}
+          </div>
+        `;
+        SnapClass.showToast(res.message || `Voice roll-call verified: ${detectedCount} students present`, 'success');
+        loadTeacherCourses();
+        loadTeacherAttendanceRecords();
+      } catch (err) {
+        SnapClass.showToast(err.message || 'Voice recognition failed', 'error');
+        const resultsEl = document.getElementById('voice-rollcall-results');
+        resultsEl.innerHTML = `<div class="alert-banner alert-error active" style="margin-top: 0.5rem;">${SnapClass.escapeHtml(err.message || 'Voice analysis failed')}</div>`;
+      } finally {
+        SnapClass.setLoading(btn, false, 'Run Voice Roll-Call Recognition');
+      }
+    });
+
+    // Risk Radar
+    document.getElementById('radar-course-select').addEventListener('change', async (e) => {
+      const subId = e.target.value;
+      const tbody = document.getElementById('risk-radar-tbody');
+      if (!subId) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Select a course above.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1.5rem;">Calculating risk models...</td></tr>';
+
+      try {
+        const res = await SnapClass.get(`/insights/risk/${subId}`);
+        if (!res.students || res.students.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No attendance records for this course yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        res.students.forEach(s => {
+          const tierClass = s.tier === 'SAFE' ? 'badge-safe' : (s.tier === 'WARNING' ? 'badge-warning' : 'badge-critical');
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${SnapClass.escapeHtml(s.name)}</strong></td>
+              <td><strong>${Number(s.pct) || 0}%</strong></td>
+              <td>${SnapClass.escapeHtml(s.trend || 'Stable')}</td>
+              <td><span class="badge ${tierClass}">${SnapClass.escapeHtml(s.tier)}</span></td>
+              <td><span style="font-size: 0.8rem; color: var(--text-muted);">${SnapClass.escapeHtml(s.recommendation || '')}</span></td>
+            </tr>
+          `;
+        });
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--status-critical);">Failed to compute risk radar.</td></tr>';
+      }
+    });
+
+    // CSV Export
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const subId = document.getElementById('export-course-select').value;
+      if (!subId) return SnapClass.showToast('Select a course to export', 'warning');
+      downloadTeacherCsvReport(subId);
+    });
+
+    // Course Modal
+    const courseModal = document.getElementById('create-course-modal');
+    document.getElementById('btn-open-create-course').addEventListener('click', () => courseModal.classList.add('active'));
+    document.getElementById('btn-close-course-modal').addEventListener('click', () => courseModal.classList.remove('active'));
+    document.getElementById('btn-cancel-course').addEventListener('click', () => courseModal.classList.remove('active'));
+
+    document.getElementById('btn-submit-course').addEventListener('click', async () => {
+      const name = document.getElementById('c-name').value.trim();
+      const code = document.getElementById('c-code').value.trim();
+      const sec = document.getElementById('c-sec').value.trim();
+      const sem = document.getElementById('c-semester').value.trim();
+
+      if (!name || !code || !sec) {
+        return SnapClass.showAlert('create-course-alert', 'All fields are required.', 'error');
+      }
+
+      const btn = document.getElementById('btn-submit-course');
+      SnapClass.setLoading(btn, true);
+
+      try {
+        await SnapClass.postJson('/subjects/create', {
+          name,
+          subject_code: code,
+          section: sec,
+          semester: sem || null,
+          teacher_id: activeTeacher.teacher_id
+        });
+        SnapClass.showToast('Course created successfully.', 'success');
+        document.getElementById('c-name').value = '';
+        document.getElementById('c-code').value = '';
+        document.getElementById('c-sec').value = '';
+        document.getElementById('c-semester').value = '';
+        courseModal.classList.remove('active');
+        loadTeacherCourses();
+      } catch (err) {
+        SnapClass.showAlert('create-course-alert', err.message || 'Failed to create course.', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Create Course');
+      }
+    });
+
+    // Student Requests Management
+    let teacherRequestsCache = [];
+
+    async function loadTeacherRequests() {
+      const listEl = document.getElementById('t-requests-list');
+      try {
+        const res = await SnapClass.get('/requests/teacher', { tokenKey: 'snapclass_teacher' });
+        teacherRequestsCache = res.requests || [];
+        updateOpenRequestsBadge();
+        renderTeacherRequests();
+      } catch (err) {
+        listEl.innerHTML = '<div style="text-align:center; padding:1.25rem; color:var(--text-muted);">Unable to load student requests. Please sign in again if your session expired.</div>';
+      }
+    }
+
+    function updateOpenRequestsBadge() {
+      const badge = document.getElementById('teacher-open-req-badge');
+      const openCount = teacherRequestsCache.filter(r => r.status === 'open').length;
+      if (openCount > 0) {
+        badge.textContent = String(openCount);
+        badge.style.display = 'inline-flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function renderTeacherRequests() {
+      const listEl = document.getElementById('t-requests-list');
+      const filterVal = document.getElementById('t-requests-filter').value;
+      const filtered = filterVal === 'all'
+        ? teacherRequestsCache
+        : teacherRequestsCache.filter(r => r.status === filterVal);
+
+      listEl.innerHTML = '';
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); background:var(--surface-subtle); box-shadow:none;">No student requests match this filter.</div>';
+        return;
+      }
+
+      filtered.forEach(r => {
+        const stu = r.students || {};
+        const sub = r.subjects || {};
+        const isResolved = r.status === 'resolved';
+        const nextStatus = isResolved ? 'open' : 'resolved';
+        const dtStr = r.created_at
+          ? new Date(r.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+          : 'Recent';
+        const semDisplay = stu.semester ? (/^\d+$/.test(String(stu.semester)) ? `Sem ${stu.semester}` : stu.semester) : 'N/A';
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.background = 'var(--surface-subtle)';
+        card.style.boxShadow = 'none';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+              <span class="badge badge-primary">${SnapClass.escapeHtml(r.category || 'General')}</span>
+              <span class="badge" style="background:#FFFFFF; border:1px solid var(--border-light);">${SnapClass.escapeHtml(sub.name || 'Course')} (${SnapClass.escapeHtml(sub.subject_code || '')} - Sec ${SnapClass.escapeHtml(sub.section || '')})</span>
+            </div>
+            <span class="badge ${isResolved ? 'badge-safe' : 'badge-warning'}">${isResolved ? 'Resolved' : 'Open'}</span>
+          </div>
+
+          <h4 style="font-size:1rem; margin:0 0 0.35rem 0;">${SnapClass.escapeHtml(r.title)}</h4>
+          <p style="font-size:0.86rem; color:var(--text-body); margin:0 0 0.75rem 0; white-space:pre-wrap; background:#FFFFFF; padding:0.75rem; border-radius:var(--radius-sm); border:1px solid var(--border-light);">${SnapClass.escapeHtml(r.description)}</p>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+            <div style="font-size:0.78rem; color:var(--text-muted);">
+              <strong>${SnapClass.escapeHtml(stu.name || 'Student')}</strong>
+              • Enrollment: <span style="font-family:monospace;">${SnapClass.escapeHtml(stu.enrollment_number || '--')}</span>
+              • ${SnapClass.escapeHtml(semDisplay)}
+              • ${SnapClass.escapeHtml(dtStr)}
+            </div>
+            <button class="btn ${isResolved ? 'btn-secondary' : 'btn-primary'} btn-sm" onclick="toggleStudentRequestStatus(${Number(r.request_id)}, '${nextStatus}')">
+              ${isResolved ? 'Reopen Request' : 'Mark Resolved'}
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('t-requests-filter').addEventListener('change', renderTeacherRequests);
+    document.getElementById('btn-refresh-t-requests').addEventListener('click', loadTeacherRequests);
+
+    window.toggleStudentRequestStatus = async (requestId, nextStatus) => {
+      try {
+        const res = await SnapClass.patchJson(`/requests/${requestId}/status`, { status: nextStatus }, { tokenKey: 'snapclass_teacher' });
+        if (res.success) {
+          SnapClass.showToast(res.message || 'Status updated.', 'success');
+          loadTeacherRequests();
+        }
+      } catch (err) {
+        SnapClass.showToast(err.message || 'Could not update status.', 'error');
+      }
+    };
+
+    // Semester Upgrade & Transition Management
+    let semUpgradeStudentsCache = [];
+
+    async function loadTeacherSemesterUpgradeData() {
+      renderSemUpgradeSubjects();
+      await Promise.all([loadSemUpgradeStudents(), loadSentSemesterTransitions()]);
+    }
+
+    function normalizeTeacherSemToken(val) {
+      const s = String(val || '').trim();
+      const digits = s.match(/\d+/);
+      return digits ? digits[0] : s.toLowerCase();
+    }
+
+    function renderSemUpgradeSubjects() {
+      const container = document.getElementById('sem-upg-subjects-list');
+      if (!container) return;
+      const targetSem = document.getElementById('sem-upg-target').value.trim();
+      const targetNorm = normalizeTeacherSemToken(targetSem);
+
+      // Strictly filter to logged-in teacher's courses matching ONLY the selected target semester
+      const targetCourses = (teacherCoursesCache || [])
+        .filter(c => normalizeTeacherSemToken(c.semester) === targetNorm)
+        .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+      if (targetCourses.length === 0) {
+        container.innerHTML = `<div style="color:var(--text-muted); font-size:0.82rem;">No courses created for Semester ${SnapClass.escapeHtml(targetSem)} yet. Click <strong>+ New Course</strong> above to add one for Semester ${SnapClass.escapeHtml(targetSem)}.</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      targetCourses.forEach(c => {
+        const semTag = `Sem ${c.semester || targetSem}`;
+        const row = document.createElement('label');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.justifyContent = 'space-between';
+        row.style.gap = '0.5rem';
+        row.style.fontSize = '0.84rem';
+        row.style.cursor = 'pointer';
+        row.style.padding = '0.3rem 0.45rem';
+        row.style.borderRadius = 'var(--radius-sm)';
+        row.style.background = 'var(--primary-light)';
+        row.innerHTML = `
+          <span style="display:flex; align-items:center; gap:0.45rem;">
+            <input type="checkbox" class="sem-upg-sub-chk" value="${Number(c.subject_id)}" checked>
+            <span><strong>${SnapClass.escapeHtml(c.subject_code)}</strong> — ${SnapClass.escapeHtml(c.name)} (Sec ${SnapClass.escapeHtml(c.section)})</span>
+          </span>
+          <span class="badge badge-primary">${SnapClass.escapeHtml(semTag)}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById('sem-upg-target').addEventListener('change', renderSemUpgradeSubjects);
+
+    document.getElementById('btn-sem-upg-new-course').addEventListener('click', () => {
+      const targetSem = document.getElementById('sem-upg-target').value;
+      document.getElementById('c-semester').value = targetSem;
+      courseModal.classList.add('active');
+    });
+
+    async function loadSemUpgradeStudents() {
+      const listEl = document.getElementById('sem-upg-students-list');
+      try {
+        const res = await SnapClass.get('/requests/semester-transition/students', { tokenKey: 'snapclass_teacher' });
+        semUpgradeStudentsCache = res.students || [];
+
+        const semFilter = document.getElementById('sem-upg-student-sem-filter');
+        const prevFilter = semFilter.value || 'all';
+        const sems = [...new Set(semUpgradeStudentsCache.map(s => s.semester).filter(Boolean))];
+        semFilter.innerHTML = '<option value="all">All Sems</option>';
+        sems.forEach(sem => {
+          const opt = document.createElement('option');
+          opt.value = String(sem);
+          opt.textContent = /^\d+$/.test(String(sem)) ? `Sem ${sem}` : String(sem);
+          semFilter.appendChild(opt);
+        });
+        if ([...semFilter.options].some(o => o.value === prevFilter)) semFilter.value = prevFilter;
+
+        renderSemUpgradeStudents();
+      } catch (err) {
+        listEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Unable to load students list.</div>';
+      }
+    }
+
+    function renderSemUpgradeStudents() {
+      const listEl = document.getElementById('sem-upg-students-list');
+      const query = (document.getElementById('sem-upg-student-search').value || '').trim().toLowerCase();
+      const semFilter = document.getElementById('sem-upg-student-sem-filter').value;
+
+      const filtered = semUpgradeStudentsCache.filter(s => {
+        if (semFilter !== 'all' && String(s.semester || '') !== semFilter) return false;
+        if (query) {
+          const hay = `${s.name || ''} ${s.enrollment_number || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('sem-upg-select-all').checked = false;
+      listEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">No students match this filter.</div>';
+        return;
+      }
+
+      filtered.forEach(s => {
+        const semStr = s.semester ? (/^\d+$/.test(String(s.semester)) ? `Sem ${s.semester}` : s.semester) : 'No Sem';
+        const row = document.createElement('label');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.justifyContent = 'space-between';
+        row.style.gap = '0.5rem';
+        row.style.fontSize = '0.84rem';
+        row.style.cursor = 'pointer';
+        row.style.padding = '0.2rem 0.25rem';
+        row.innerHTML = `
+          <span style="display:flex; align-items:center; gap:0.45rem;">
+            <input type="checkbox" class="sem-upg-stu-chk" value="${Number(s.student_id)}">
+            <span><strong>${SnapClass.escapeHtml(s.name)}</strong> <span style="font-family:monospace; color:var(--text-muted); font-size:0.78rem;">(${SnapClass.escapeHtml(s.enrollment_number || `#${s.student_id}`)})</span></span>
+          </span>
+          <span class="badge" style="background:var(--surface-subtle);">${SnapClass.escapeHtml(semStr)}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('sem-upg-student-search').addEventListener('input', renderSemUpgradeStudents);
+    document.getElementById('sem-upg-student-sem-filter').addEventListener('change', renderSemUpgradeStudents);
+    document.getElementById('sem-upg-select-all').addEventListener('change', (e) => {
+      const checked = e.target.checked;
+      document.querySelectorAll('.sem-upg-stu-chk').forEach(chk => { chk.checked = checked; });
+    });
+
+    document.getElementById('btn-send-sem-upgrade').addEventListener('click', async () => {
+      SnapClass.hideAlert('sem-upg-alert');
+      const targetSem = document.getElementById('sem-upg-target').value.trim();
+      const targetNorm = normalizeTeacherSemToken(targetSem);
+      const message = document.getElementById('sem-upg-message').value.trim();
+      const allowedTargetIds = new Set(
+        (teacherCoursesCache || [])
+          .filter(c => normalizeTeacherSemToken(c.semester) === targetNorm)
+          .map(c => Number(c.subject_id))
+      );
+      const subjectIds = [...document.querySelectorAll('.sem-upg-sub-chk:checked')]
+        .map(c => parseInt(c.value, 10))
+        .filter(id => allowedTargetIds.has(id));
+      const studentIds = [...document.querySelectorAll('.sem-upg-stu-chk:checked')].map(c => parseInt(c.value, 10));
+
+      if (!targetSem) return SnapClass.showAlert('sem-upg-alert', 'Please select a target semester.', 'error');
+      if (subjectIds.length === 0) return SnapClass.showAlert('sem-upg-alert', `Select or create at least one Semester ${targetSem} subject.`, 'error');
+      if (studentIds.length === 0) return SnapClass.showAlert('sem-upg-alert', 'Select at least one student.', 'error');
+
+      const btn = document.getElementById('btn-send-sem-upgrade');
+      SnapClass.setLoading(btn, true);
+
+      try {
+        const res = await SnapClass.postJson('/requests/semester-transition', {
+          student_ids: studentIds,
+          target_semester: targetSem,
+          subject_ids: subjectIds,
+          message: message || null
+        }, { tokenKey: 'snapclass_teacher' });
+
+        if (res.success) {
+          SnapClass.showToast(res.message || 'Semester transition request sent!', 'success');
+          document.getElementById('sem-upg-message').value = '';
+          document.getElementById('sem-upg-select-all').checked = false;
+          document.querySelectorAll('.sem-upg-stu-chk').forEach(c => { c.checked = false; });
+          loadSentSemesterTransitions();
+        }
+      } catch (err) {
+        SnapClass.showAlert('sem-upg-alert', err.message || 'Could not send semester transition request.', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Send Semester Transition Request');
+      }
+    });
+
+    async function loadSentSemesterTransitions() {
+      const listEl = document.getElementById('sem-upg-sent-list');
+      try {
+        const res = await SnapClass.get('/requests/semester-transition/teacher', { tokenKey: 'snapclass_teacher' });
+        const rows = res.requests || [];
+        listEl.innerHTML = '';
+
+        if (rows.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.84rem; padding:1.5rem 0;">No semester transition requests sent yet.</div>';
+          return;
+        }
+
+        rows.forEach(r => {
+          const isAccepted = r.status === 'accepted';
+          const isPending = r.status === 'pending';
+          const statusClass = isAccepted ? 'badge-safe' : (isPending ? 'badge-warning' : 'badge-critical');
+          const statusLabel = isAccepted ? 'Accepted' : (isPending ? 'Pending' : 'Declined');
+          const dtStr = r.created_at ? new Date(r.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'Recent';
+          const fromSem = r.from_semester ? (/^\d+$/.test(String(r.from_semester)) ? `Sem ${r.from_semester}` : r.from_semester) : '--';
+          const toSem = /^\d+$/.test(String(r.target_semester)) ? `Sem ${r.target_semester}` : r.target_semester;
+          const subTags = (r.subjects || []).map(s => `${SnapClass.escapeHtml(s.subject_code)} — ${SnapClass.escapeHtml(s.name)}`).join(', ');
+
+          const card = document.createElement('div');
+          card.style.background = '#FFFFFF';
+          card.style.border = '1px solid var(--border-light)';
+          card.style.borderRadius = 'var(--radius-md)';
+          card.style.padding = '0.85rem';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem; flex-wrap:wrap;">
+              <strong>${SnapClass.escapeHtml(r.student_name)} <span style="font-family:monospace; font-size:0.78rem; color:var(--text-muted);">(${SnapClass.escapeHtml(r.enrollment_number || `#${r.student_id}`)})</span></strong>
+              <span class="badge ${statusClass}">${statusLabel}</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-body); margin-bottom:0.3rem;">
+              Transition: <strong>${SnapClass.escapeHtml(fromSem)} → ${SnapClass.escapeHtml(toSem)}</strong>
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.3rem;">
+              Subjects: ${subTags || 'None'}
+            </div>
+            <div style="font-size:0.74rem; color:var(--text-light);">Sent: ${SnapClass.escapeHtml(dtStr)}</div>
+          `;
+          listEl.appendChild(card);
+        });
+      } catch (err) {
+        listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.84rem; padding:1.25rem 0;">Unable to load sent transitions.</div>';
+      }
+    }
+
+    document.getElementById('btn-refresh-sem-upg').addEventListener('click', loadTeacherSemesterUpgradeData);
+
+    // Teacher Attendance Records (Strictly Isolated to Logged-in Teacher & Semester) & CSV Download
+    let selectedTeacherRecordsSemester = 'all';
+
+    function switchTeacherTab(targetId) {
+      const container = document.querySelector('#teacher-dashboard .tabs-header');
+      if (!container) return;
+      const cardParent = container.closest('.card') || document;
+      container.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.getAttribute('data-target') === targetId) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+      cardParent.querySelectorAll('.tab-pane').forEach(p => {
+        if (p.id === targetId) p.classList.add('active');
+        else p.classList.remove('active');
+      });
+    }
+
+    document.getElementById('btn-open-teacher-records').addEventListener('click', () => {
+      switchTeacherTab('tab-attendance-records');
+      renderTeacherRecordsSemesterBar();
+      populateTeacherRecordsSubjectFilter();
+      loadTeacherAttendanceRecords();
+      const el = document.getElementById('tab-attendance-records');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    function renderTeacherRecordsSemesterBar(serverSemesters = null) {
+      const bar = document.getElementById('t-records-semester-bar');
+      if (!bar) return;
+
+      const semSet = new Set(serverSemesters || []);
+      (teacherCoursesCache || []).forEach(c => {
+        const tok = normalizeTeacherSemToken(c.semester);
+        if (tok) semSet.add(tok);
+      });
+
+      const semesters = [...semSet].sort((a, b) => {
+        const na = Number(a), nb = Number(b);
+        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+        return a.localeCompare(b);
+      });
+
+      if (selectedTeacherRecordsSemester !== 'all' && !semesters.includes(selectedTeacherRecordsSemester)) {
+        selectedTeacherRecordsSemester = 'all';
+      }
+
+      bar.innerHTML = '';
+      const addBtn = (val, label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = selectedTeacherRecordsSemester === val ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          selectedTeacherRecordsSemester = val;
+          renderTeacherRecordsSemesterBar(semesters);
+          populateTeacherRecordsSubjectFilter();
+          loadTeacherAttendanceRecords();
+        });
+        bar.appendChild(btn);
+      };
+
+      addBtn('all', 'All My Semesters');
+      semesters.forEach(s => {
+        addBtn(s, /^\d+$/.test(s) ? `Sem ${s}` : s);
+      });
+    }
+
+    function populateTeacherRecordsSubjectFilter() {
+      const sel = document.getElementById('t-records-subject-filter');
+      if (!sel) return;
+      const prev = sel.value || '';
+      const courses = (teacherCoursesCache || []).filter(c => {
+        if (selectedTeacherRecordsSemester === 'all') return true;
+        return normalizeTeacherSemToken(c.semester) === selectedTeacherRecordsSemester;
+      });
+      sel.innerHTML = `<option value="">${selectedTeacherRecordsSemester === 'all' ? 'All My Courses' : `All Sem ${selectedTeacherRecordsSemester} Courses`}</option>`;
+      courses.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = String(c.subject_id);
+        opt.textContent = `${c.subject_code} — ${c.name} (Sec ${c.section})`;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      else sel.value = '';
+    }
+
+    async function loadTeacherAttendanceRecords() {
+      const tbody = document.getElementById('t-records-tbody');
+      if (!tbody || !SnapClass.session.getToken('snapclass_teacher')) return;
+      const subId = document.getElementById('t-records-subject-filter').value;
+      const params = new URLSearchParams();
+      if (subId) params.set('subject_id', subId);
+      if (selectedTeacherRecordsSemester && selectedTeacherRecordsSemester !== 'all') {
+        params.set('semester', selectedTeacherRecordsSemester);
+      }
+      const qs = params.toString() ? `?${params.toString()}` : '';
+
+      try {
+        const res = await SnapClass.get(`/attendance/teacher/records${qs}`, { tokenKey: 'snapclass_teacher' });
+        if (res.available_semesters) {
+          renderTeacherRecordsSemesterBar(res.available_semesters);
+        }
+        const records = res.records || [];
+        tbody.innerHTML = '';
+
+        if (records.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No attendance records found for this selection.</td></tr>';
+          return;
+        }
+
+        records.forEach(r => {
+          let dateStr = '--';
+          let timeStr = '--';
+          if (r.timestamp) {
+            const d = new Date(r.timestamp);
+            if (!isNaN(d.getTime())) {
+              dateStr = d.toLocaleDateString([], { year: 'numeric', month: 'short', day: '2-digit' });
+              timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+          }
+          const semBadge = r.semester ? `<span class="badge" style="background:var(--primary-light); color:var(--primary); font-size:0.7rem; margin-left:0.35rem;">Sem ${SnapClass.escapeHtml(r.semester)}</span>` : '';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${SnapClass.escapeHtml(dateStr)}</td>
+            <td style="font-family:monospace; font-size:0.82rem;">${SnapClass.escapeHtml(timeStr)}</td>
+            <td><strong>${SnapClass.escapeHtml(r.subject_code)}</strong> — ${SnapClass.escapeHtml(r.subject_name)}${semBadge}</td>
+            <td>
+              <strong>${SnapClass.escapeHtml(r.student_name)}</strong>
+              <div style="font-family:monospace; font-size:0.75rem; color:var(--text-muted);">${SnapClass.escapeHtml(r.enrollment_number || '--')}</div>
+            </td>
+            <td><span class="badge" style="background:var(--surface-subtle); color:var(--text-heading);">${SnapClass.escapeHtml(r.method_label || 'QR Code')}</span></td>
+            <td><span class="badge ${r.is_present ? 'badge-safe' : 'badge-critical'}">${r.is_present ? 'Present' : 'Absent'}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Unable to load attendance records. Please sign in again if needed.</td></tr>';
+      }
+    }
+
+    document.getElementById('t-records-subject-filter').addEventListener('change', loadTeacherAttendanceRecords);
+    document.getElementById('btn-refresh-t-records').addEventListener('click', loadTeacherAttendanceRecords);
+
+    async function downloadTeacherCsvReport(subjectId = '', semester = 'all') {
+      const token = SnapClass.session.getToken('snapclass_teacher');
+      if (!token) return SnapClass.showToast('Please sign in again to download reports.', 'error');
+      const params = new URLSearchParams();
+      if (subjectId) params.set('subject_id', subjectId);
+      if (semester && semester !== 'all') params.set('semester', semester);
+      const qs = params.toString() ? `?${params.toString()}` : '';
+      try {
+        const response = await fetch(`/api/reports/teacher/export${qs}`, {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!response.ok) {
+          throw new Error('Could not export report.');
+        }
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const semPart = (semester && semester !== 'all') ? `_Sem_${semester}` : '';
+        a.download = subjectId ? `Attendance_Report${semPart}_Course_${subjectId}.csv` : `Attendance_Report${semPart}_My_Courses.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        SnapClass.showToast('CSV report downloaded.', 'success');
+      } catch (err) {
+        SnapClass.showToast(err.message || 'Could not download CSV report.', 'error');
+      }
+    }
+
+    document.getElementById('btn-download-t-records-csv').addEventListener('click', () => {
+      const subId = document.getElementById('t-records-subject-filter').value;
+      downloadTeacherCsvReport(subId, selectedTeacherRecordsSemester);
+    });
+
+    // Course Roster Management (Enroll / Unenroll Any Student)
+    let activeRosterSubjectId = null;
+
+    window.openCourseRosterModal = async (subjectId) => {
+      activeRosterSubjectId = subjectId;
+      SnapClass.hideAlert('roster-modal-alert');
+      document.getElementById('course-roster-modal').classList.add('active');
+      await refreshCourseRosterModal();
+    };
+
+    async function refreshCourseRosterModal() {
+      if (!activeRosterSubjectId) return;
+      const tbody = document.getElementById('roster-enrolled-tbody');
+      const addSel = document.getElementById('roster-add-student-select');
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1rem;">Loading roster...</td></tr>';
+
+      try {
+        const res = await SnapClass.get(`/subjects/${activeRosterSubjectId}/roster`, { tokenKey: 'snapclass_teacher' });
+        const sub = res.subject || {};
+        document.getElementById('roster-modal-title').textContent = `${sub.subject_code || ''} — ${sub.name || 'Course Roster'}`;
+        document.getElementById('roster-modal-subtitle').textContent = `Section ${sub.section || 'A'} • Course Roster ID #${sub.subject_id}`;
+
+        const enrolled = res.enrolled_students || [];
+        const allStudents = res.all_students || [];
+
+        addSel.innerHTML = '<option value="">-- Select Student to Enroll --</option>';
+        allStudents.filter(s => !s.is_enrolled).forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = String(s.student_id);
+          const semTxt = s.semester ? ` • Sem ${s.semester}` : '';
+          opt.textContent = `${s.name} (${s.enrollment_number || `#${s.student_id}`}${semTxt})`;
+          addSel.appendChild(opt);
+        });
+
+        tbody.innerHTML = '';
+        if (enrolled.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1rem; color:var(--text-muted);">No students enrolled in this course yet.</td></tr>';
+          return;
+        }
+
+        enrolled.forEach(s => {
+          const semTxt = s.semester ? (/^\d+$/.test(String(s.semester)) ? `Sem ${s.semester}` : s.semester) : '--';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${SnapClass.escapeHtml(s.name)}</strong></td>
+            <td style="font-family:monospace; font-size:0.82rem;">${SnapClass.escapeHtml(s.enrollment_number || '--')}</td>
+            <td>${SnapClass.escapeHtml(semTxt)}</td>
+            <td>
+              <button type="button" class="btn btn-danger btn-sm" onclick="teacherUnenrollStudent(${Number(s.student_id)})">Unenroll</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        SnapClass.showAlert('roster-modal-alert', err.message || 'Unable to load course roster.', 'error');
+      }
+    }
+
+    document.getElementById('btn-close-roster-modal').addEventListener('click', () => {
+      document.getElementById('course-roster-modal').classList.remove('active');
+    });
+
+    document.getElementById('btn-roster-enroll-student').addEventListener('click', async () => {
+      const sel = document.getElementById('roster-add-student-select');
+      if (!sel.value || !activeRosterSubjectId) return SnapClass.showToast('Select a student to enroll.', 'warning');
+      SnapClass.hideAlert('roster-modal-alert');
+      const btn = document.getElementById('btn-roster-enroll-student');
+      SnapClass.setLoading(btn, true);
+      try {
+        const res = await SnapClass.postJson(`/subjects/${activeRosterSubjectId}/roster/enroll`, {
+          student_id: parseInt(sel.value, 10)
+        }, { tokenKey: 'snapclass_teacher' });
+        SnapClass.showToast(res.message || 'Student enrolled!', 'success');
+        await refreshCourseRosterModal();
+        loadTeacherCourses();
+      } catch (err) {
+        SnapClass.showAlert('roster-modal-alert', err.message || 'Could not enroll student.', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Enroll Student');
+      }
+    });
+
+    window.teacherUnenrollStudent = async (studentId) => {
+      if (!activeRosterSubjectId || !confirm('Remove this student from this course roster? (Past attendance logs are preserved.)')) return;
+      try {
+        const res = await SnapClass.request(`/subjects/${activeRosterSubjectId}/roster/unenroll?student_id=${studentId}`, {
+          method: 'DELETE',
+          tokenKey: 'snapclass_teacher'
+        });
+        SnapClass.showToast(res.message || 'Student removed.', 'info');
+        await refreshCourseRosterModal();
+        loadTeacherCourses();
+      } catch (err) {
+        SnapClass.showToast(err.message || 'Could not remove student.', 'error');
+      }
+    };
+
+    window.deleteCourse = async (subId) => {
+      if (!confirm('Are you sure you want to delete this course? All enrolled students will be unenrolled and all attendance logs for this course will be deleted.')) return;
+      try {
+        const res = await SnapClass.request(`/subjects/${subId}`, {
+          method: 'DELETE',
+          tokenKey: 'snapclass_teacher'
+        });
+        SnapClass.showToast((res && res.message) || 'Course deleted successfully.', 'success');
+        await Promise.all([
+          loadTeacherCourses(),
+          loadTeacherAttendanceRecords(),
+          loadTeacherRequests(),
+          loadSentSemesterTransitions()
+        ]);
+      } catch (err) {
+        SnapClass.showToast((err && err.message) || 'Failed to delete course.', 'error');
+      }
+    };
+
+    document.getElementById('btn-delete-semester').addEventListener('click', async () => {
+      const semSel = document.getElementById('t-delete-semester-select');
+      const semVal = semSel ? semSel.value.trim() : '';
+      if (!semVal) {
+        return SnapClass.showToast('Select a semester to delete.', 'warning');
+      }
+      const semLabel = /^\d+$/.test(semVal) ? `Semester ${semVal}` : semVal;
+      if (!confirm(`Are you sure you want to delete ${semLabel}? This will permanently delete all YOUR courses in ${semLabel}, unenroll all students from those courses, and delete all attendance records for ${semLabel}.`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btn-delete-semester');
+      SnapClass.setLoading(btn, true);
+      try {
+        const res = await SnapClass.request(`/subjects/semester/${encodeURIComponent(semVal)}`, {
+          method: 'DELETE',
+          tokenKey: 'snapclass_teacher'
+        });
+        if (selectedCourseMgrSemester === semVal) selectedCourseMgrSemester = 'all';
+        if (selectedTeacherRecordsSemester === semVal) selectedTeacherRecordsSemester = 'all';
+        SnapClass.showToast((res && res.message) || `${semLabel} deleted successfully.`, 'success');
+        await Promise.all([
+          loadTeacherCourses(),
+          loadTeacherAttendanceRecords(),
+          loadTeacherRequests(),
+          loadSentSemesterTransitions()
+        ]);
+      } catch (err) {
+        SnapClass.showToast((err && err.message) || `Failed to delete ${semLabel}.`, 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Delete Semester');
+      }
+    });
+
+    document.getElementById('btn-header-t-logout').addEventListener('click', () => {
+      SnapClass.session.clear('snapclass_teacher');
+      location.reload();
+    });
+  </script>
+</body>
+</html>

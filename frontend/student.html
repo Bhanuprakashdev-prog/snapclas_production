@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <script src="js/desktop-mode.js"></script>
+  <title>SnapClass | Student Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/student-auth.css">
+  <link rel="stylesheet" href="css/student-dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/desktop-mode.css">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="student-auth-theme">
+  <!-- Header & Navigation -->
+  <header>
+    <div style="display: flex; align-items: center; gap: 0.65rem;">
+      <a href="index.html" class="brand-title">
+        <img src="assets/logo.png" alt="SnapClass Logo" class="brand-logo-img">
+        <span>SnapClass</span>
+      </a>
+      <span class="badge badge-lime">Student</span>
+    </div>
+
+    <div class="header-nav-actions">
+      <a href="index.html" class="nav-link-btn">
+        <span class="material-symbols-outlined ms-xs">arrow_back</span>
+        <span>Portals</span>
+      </a>
+      <button id="btn-header-logout" class="btn btn-danger btn-sm" style="display: none; min-height: 38px;">
+        <span class="material-symbols-outlined ms-xs">logout</span>
+        <span>Log Out</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. LOGIN / BIOMETRIC ENTRANCE VIEW -->
+    <div id="student-login-view">
+      <div class="card auth-card">
+
+        <div class="auth-card-header">
+          <div class="auth-header-icon">
+            <span class="material-symbols-outlined ms-lg">face</span>
+          </div>
+          <div>
+            <h2 class="auth-title">Student Sign In</h2>
+            <p class="auth-subtitle">Verify your face to access your attendance portal.</p>
+          </div>
+        </div>
+
+        <div id="login-alert-banner" class="alert-banner alert-error"></div>
+
+        <!-- Camera Viewfinder -->
+        <div class="camera-container">
+          <video id="student-video" autoplay muted playsinline></video>
+
+          <div class="camera-placeholder" id="student-cam-placeholder">
+            <span class="material-symbols-outlined ms-xl"
+              style="color: var(--accent-lime); margin-bottom: 0.5rem;">photo_camera</span>
+            <div style="font-size: 0.92rem; font-weight: 700; color: #FFFFFF;">Camera Standby</div>
+            <div style="font-size: 0.8rem; color: #A6B2AC; margin-top: 0.15rem;">Tap Start Camera below</div>
+          </div>
+
+          <div class="camera-hud" style="display: none;">
+            <div class="hud-face-oval"></div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <span class="badge badge-safe"
+                style="background: rgba(8,41,25,0.86); color: var(--accent-lime); border-color: rgba(216,255,42,0.35);">
+                <span class="pulse-dot"></span> Live
+              </span>
+              <span class="badge badge-lime">Face ID</span>
+            </div>
+            <div
+              style="text-align: center; color: #FFFFFF; font-size: 0.76rem; font-weight: 600; background: rgba(8,41,25,0.78); padding: 4px 12px; border-radius: 999px; align-self: center;">
+              Center Face in Circle
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="auth-actions-stack">
+          <button id="btn-start-student-cam" class="btn btn-primary" style="width: 100%;">
+            <span class="material-symbols-outlined ms-sm">videocam</span>
+            <span>Start Camera</span>
+          </button>
+          <button id="btn-verify-face" class="btn btn-primary" style="width: 100%; display: none;">
+            <span class="material-symbols-outlined ms-sm" style="color: var(--accent-lime);">verified_user</span>
+            <span>Verify &amp; Sign In</span>
+          </button>
+        </div>
+
+        <!-- Registration Link -->
+        <div class="auth-footer-switch">
+          <span>First time here?</span>
+          <button id="btn-open-register" class="btn btn-sm auth-inline-link">
+            Enroll Biometrics
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. REGISTRATION MODAL -->
+    <div id="register-modal" class="modal-backdrop">
+      <div class="modal-window">
+        <div class="enroll-modal-header">
+          <div>
+            <h3 class="enroll-modal-title">Enroll Student Biometrics</h3>
+            <p class="enroll-modal-subtitle">Enter your student details and capture a clear face frame.</p>
+          </div>
+          <button id="btn-close-register" class="modal-close-icon-btn" aria-label="Close modal">
+            <span class="material-symbols-outlined ms-sm">close</span>
+          </button>
+        </div>
+
+        <div id="reg-alert-banner" class="alert-banner alert-error"></div>
+
+        <div class="input-group">
+          <label class="input-label" for="reg-full-name">Full Name</label>
+          <input type="text" id="reg-full-name" class="input-control" placeholder="e.g. Alex Johnson" required>
+        </div>
+
+        <div class="enroll-form-row">
+          <div class="input-group">
+            <label class="input-label" for="reg-enrollment-number">Enrollment Number</label>
+            <input type="text" id="reg-enrollment-number" class="input-control" placeholder="e.g. 246290316012"
+              required>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="reg-semester">Semester</label>
+            <select id="reg-semester" class="input-control" required>
+              <option value="">-- Select Semester --</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5">Semester 5</option>
+              <option value="6">Semester 6</option>
+              <option value="7">Semester 7</option>
+              <option value="8">Semester 8</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="camera-container">
+          <video id="reg-video" autoplay muted playsinline></video>
+          <div class="camera-placeholder" id="reg-cam-placeholder">
+            <span class="material-symbols-outlined ms-xl"
+              style="color: var(--accent-lime); margin-bottom: 0.45rem;">person_add</span>
+            <div style="font-size: 0.88rem; font-weight: 700; color: #FFFFFF;">Camera Inactive</div>
+            <div style="font-size: 0.78rem; color: #A6B2AC; margin-top: 0.15rem;">Tap Start Camera below</div>
+          </div>
+          <div class="camera-hud" style="display: none;">
+            <div class="hud-face-oval" style="width: 130px; height: 160px;"></div>
+          </div>
+        </div>
+
+        <div class="enroll-actions-row">
+          <button id="btn-start-reg-cam" class="btn btn-primary" style="flex: 1;">
+            <span class="material-symbols-outlined ms-sm">videocam</span>
+            <span>Start Camera</span>
+          </button>
+          <button id="btn-capture-reg" class="btn btn-primary" style="flex: 1; display: none;">
+            <span class="material-symbols-outlined ms-sm" style="color: var(--accent-lime);">verified_user</span>
+            <span>Capture &amp; Enroll</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. LIVE QR SCANNER MODAL -->
+    <div id="qr-scan-modal" class="modal-backdrop">
+      <div class="modal-window" style="max-width: 460px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-symbols-outlined ms-md" style="color: var(--accent-forest);">qr_code_scanner</span>
+            <h3 style="font-size: 1.15rem; margin: 0;">Classroom QR Check-In</h3>
+          </div>
+          <button id="btn-close-qr-modal" class="modal-close-icon-btn" aria-label="Close modal">
+            <span class="material-symbols-outlined ms-sm">close</span>
+          </button>
+        </div>
+
+        <div id="qr-scan-alert" class="alert-banner alert-error"></div>
+
+        <!-- Scanner Viewfinder Box -->
+        <div id="qr-active-sem-note"
+          style="font-size: 0.78rem; font-weight: 600; color: var(--primary); background: var(--primary-light); padding: 0.45rem 0.75rem; border-radius: 10px; margin-bottom: 0.8rem;">
+          Active semester courses only.
+        </div>
+        <div class="qr-scanner-box" id="qr-scanner-wrapper"
+          style="min-height: 240px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.15rem;">
+          <div id="html5-qr-reader" style="width: 100%;"></div>
+          <div class="qr-scanner-laser"></div>
+        </div>
+
+        <!-- Manual Passcode Fallback -->
+        <div style="padding-top: 1rem; border-top: 1px solid var(--border-light);">
+          <div class="input-label" style="margin-bottom: 0.5rem;">Session Passcode</div>
+          <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
+            <input type="number" id="qr-manual-subject-id" class="input-control" placeholder="Course ID"
+              style="flex: 1; min-width: 110px;">
+            <input type="text" id="qr-manual-passcode" class="input-control" placeholder="12-char code"
+              style="flex: 2; min-width: 140px; text-transform: uppercase;">
+            <button id="btn-submit-manual-qr" class="btn btn-primary" style="width: 100%; margin-top: 0.25rem;">
+              <span>Submit Attendance</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. STUDENT DASHBOARD (AUTHENTICATED) -->
+    <div id="student-dashboard" style="display: none;">
+
+      <!-- Top Welcome Banner -->
+      <div class="card dash-welcome-card">
+        <div class="student-header-identity">
+          <div class="student-avatar-wrap" aria-hidden="true">
+            <div class="student-avatar-ring">
+              <div id="dash-student-avatar" class="student-avatar-circle"></div>
+            </div>
+            <span class="student-avatar-status"></span>
+          </div>
+
+          <div>
+            <span class="badge badge-safe" style="margin-bottom: 0.4rem;">
+              <span class="pulse-dot"></span> Active Session
+            </span>
+            <h2 id="dash-student-name" style="font-size: 1.5rem; margin: 0 0 0.45rem 0;">Welcome, Student</h2>
+            <div id="dash-student-meta" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+              <span id="dash-student-enrollment" class="badge badge-primary" style="font-family: monospace;">Enrollment:
+                --</span>
+              <span id="dash-student-semester" class="badge"
+                style="background: var(--surface-subtle); color: var(--text-heading);">Semester: --</span>
+              <span id="dash-student-id-tag"
+                style="color: var(--text-muted); font-size: 0.78rem; font-family: monospace;">ID: #000</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+          <button id="btn-open-attendance-log" class="btn btn-secondary" style="min-height: 44px;">
+            <span class="material-symbols-outlined ms-sm">calendar_clock</span>
+            <span>Attendance Date &amp; Time Log</span>
+          </button>
+          <button id="btn-trigger-qr-scanner" class="btn btn-lime" style="min-height: 44px;">
+            <span class="material-symbols-outlined ms-sm">qr_code_scanner</span>
+            <span>Scan Live Class QR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dashboard Tabs Container -->
+      <div class="card dash-main-card">
+        <div class="tabs-header">
+          <button class="tab-btn active" data-target="tab-radar">
+            <span class="material-symbols-outlined ms-sm">bar_chart</span>
+            <span>Standing Gauge</span>
+          </button>
+          <button class="tab-btn" data-target="tab-courses">
+            <span class="material-symbols-outlined ms-sm">menu_book</span>
+            <span>Course Rosters</span>
+          </button>
+          <button class="tab-btn" data-target="tab-biometrics">
+            <span class="material-symbols-outlined ms-sm">mic</span>
+            <span>Voice &amp; Biometrics</span>
+          </button>
+          <button class="tab-btn" data-target="tab-requests">
+            <span class="material-symbols-outlined ms-sm">forum</span>
+            <span>Raise Request</span>
+          </button>
+          <button class="tab-btn" data-target="tab-notifications" style="position: relative;">
+            <span class="material-symbols-outlined ms-sm">notifications</span>
+            <span>Notifications</span>
+            <span id="student-notif-red-dot" title="Unread notifications"
+              style="display: none; width: 9px; height: 9px; border-radius: 50%; background: #EF4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25); margin-left: 0.15rem;"></span>
+            <span id="student-notif-badge" class="badge badge-critical"
+              style="display: none; margin-left: 0.2rem;">0</span>
+          </button>
+        </div>
+
+        <!-- 1. Radar & Standing Tab (Isolated Per-Semester Interface) -->
+        <div id="tab-radar" class="tab-pane active">
+          <!-- Semester Switcher Bar -->
+          <div class="dash-inset-bar">
+            <div>
+              <div
+                style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">
+                Active Semester</div>
+              <div id="active-sem-view-banner"
+                style="font-size: 0.96rem; font-weight: 700; color: var(--text-heading);">Loading semester...</div>
+            </div>
+            <div id="semester-switcher-bar" style="display: flex; gap: 0.45rem; flex-wrap: wrap;"></div>
+          </div>
+
+          <div class="grid-cards" style="margin-bottom: 1.5rem;">
+
+            <!-- Circular Attendance Gauge -->
+            <div class="card dash-subcard card-hover" style="text-align: center;">
+              <h3 style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1rem;">Standing</h3>
+
+              <div class="radial-meter-box">
+                <svg viewBox="0 0 200 200">
+                  <circle class="meter-track" cx="100" cy="100" r="90" />
+                  <circle id="meter-fill-stroke" class="meter-fill" cx="100" cy="100" r="90" />
+                </svg>
+                <div class="meter-value-overlay">
+                  <div id="meter-pct-text" class="meter-percentage">0%</div>
+                  <div
+                    style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
+                    Overall Rate</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 1.25rem;">
+                <span id="tier-badge" class="badge badge-safe">Calculating...</span>
+                <p id="tier-recommendation"
+                  style="color: var(--text-muted); font-size: 0.84rem; margin-top: 0.5rem; line-height: 1.4;"></p>
+              </div>
+            </div>
+
+            <!-- Habit & Metric Breakdown -->
+            <div class="card dash-subcard card-hover"
+              style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 style="font-size: 0.95rem; margin-bottom: 0.85rem;">Metrics</h3>
+
+                <div style="display: flex; gap: 0.75rem; margin-bottom: 1.25rem;">
+                  <div class="dash-metric-tile">
+                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--status-warning);"
+                      id="stat-streak-val">0</div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: 600;">Class Streak</div>
+                  </div>
+                  <div class="dash-metric-tile">
+                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);" id="stat-safe-skips">0
+                    </div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: 600;">Safe Buffer</div>
+                  </div>
+                </div>
+
+                <h4 style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.55rem;">Weekly</h4>
+                <div id="habit-bars-list" style="display: flex; flex-direction: column; gap: 0.45rem;">
+                  <div style="color: var(--text-muted); font-size: 0.82rem;">No attendance logged yet.</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Semester-Wise Overall Attendance -->
+          <div style="margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 1.05rem; margin: 0;">Semester Summary</h3>
+            </div>
+            <div id="semester-summary-grid" class="grid-cards">
+              <div class="card" style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading...
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject-Wise Attendance Chart (Trend chart removed) -->
+          <div style="margin-bottom: 1.5rem;">
+            <div class="card dash-subcard">
+              <h4 style="font-size: 0.95rem; margin-bottom: 0.85rem;">Subject Attendance (%)</h4>
+              <div style="position: relative; height: 260px;">
+                <canvas id="student-subject-chart"></canvas>
+              </div>
+              <div id="subject-chart-empty"
+                style="display: none; text-align: center; color: var(--text-muted); font-size: 0.84rem; padding: 2rem 0;">
+                No attendance data yet.
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject-Wise Report Cards -->
+          <div>
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 1.05rem; margin: 0;">Subject Reports</h3>
+            </div>
+            <div id="subject-report-grid" class="grid-cards">
+              <div class="card" style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Dedicated Attendance Date & Time Log View -->
+        <div id="tab-attendance-log" class="tab-pane">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.15rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">Attendance Date &amp; Time Log</h3>
+            <div style="display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center;">
+              <select id="report-semester-filter" class="input-control" style="max-width: 170px;">
+                <option value="all">All Semesters</option>
+              </select>
+              <select id="report-subject-filter" class="input-control" style="max-width: 260px;">
+                <option value="all">All Subjects</option>
+              </select>
+              <button type="button" id="btn-back-to-standing" class="btn btn-secondary btn-sm">
+                <span class="material-symbols-outlined ms-xs">arrow_back</span>
+                <span>Back to Standing</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Subject (Code &amp; Name)</th>
+                  <th>Semester</th>
+                  <th>Date &amp; Time</th>
+                  <th>Marked Through</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-records-tbody">
+                <tr>
+                  <td colspan="5" style="text-align:center; padding:1.25rem; color:var(--text-muted);">Loading
+                    attendance records...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. Enrolled Courses Tab -->
+        <div id="tab-courses" class="tab-pane">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 0.6rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">Enrolled Courses</h3>
+            <button id="btn-open-join-modal" class="btn btn-primary btn-sm">
+              <span class="material-symbols-outlined ms-xs">add</span>
+              <span>Join Course</span>
+            </button>
+          </div>
+
+          <div id="courses-semester-switcher"
+            style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem;"></div>
+
+          <div id="courses-grid" class="grid-cards"></div>
+        </div>
+
+        <!-- 5. Voice & Biometrics Tab -->
+        <div id="tab-biometrics" class="tab-pane">
+          <div style="margin-bottom: 1.1rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">Voice &amp; Biometrics</h3>
+          </div>
+
+          <div class="grid-cards">
+            <!-- Voice Enrollment Card -->
+            <div class="card dash-subcard">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.95rem;">
+                <span class="material-symbols-outlined ms-sm" style="color: var(--accent-forest);">graphic_eq</span>
+                <h4 style="font-size: 1.05rem; margin: 0;">Voice Biometric Profile</h4>
+              </div>
+
+              <!-- Live Mic Recorder -->
+              <div
+                style="background: var(--dash-surface-soft); border: 1px solid var(--dash-border); border-radius: 12px; padding: 0.9rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                  <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-heading);">Live Recording</span>
+                  <span id="voice-rec-timer" class="badge"
+                    style="background: #FFFFFF; border: 1px solid var(--dash-border); font-family: monospace;">00:00</span>
+                </div>
+                <div id="voice-rec-alert" class="alert-banner alert-warning" style="margin-bottom: 0.6rem;"></div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" id="btn-start-voice-rec" class="btn btn-secondary btn-sm" style="flex: 1;">
+                    <span class="material-symbols-outlined ms-xs">mic</span>
+                    <span>Start Recording</span>
+                  </button>
+                  <button type="button" id="btn-stop-voice-rec" class="btn btn-danger btn-sm"
+                    style="flex: 1; display: none;">
+                    <span class="material-symbols-outlined ms-xs">stop_circle</span>
+                    <span>Stop Recording</span>
+                  </button>
+                  <button type="button" id="btn-clear-voice-rec" class="btn btn-secondary btn-sm"
+                    style="display: none;">
+                    <span>Clear</span>
+                  </button>
+                </div>
+                <div id="voice-rec-status" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem;">
+                  Record 2–4s.</div>
+                <audio id="student-voice-preview" controls preload="auto"
+                  style="width: 100%; margin-top: 0.65rem; display: none;"></audio>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="student-voice-enroll-file">Audio File</label>
+                <input type="file" id="student-voice-enroll-file" class="input-control" accept="audio/*">
+              </div>
+
+              <button id="btn-submit-voice-enroll" class="btn btn-primary" style="width: 100%;">
+                <span class="material-symbols-outlined ms-sm" style="color: var(--accent-lime);">graphic_eq</span>
+                <span>Enroll Voice Vector</span>
+              </button>
+
+              <div id="student-voice-enroll-status" style="margin-top: 0.9rem; font-size: 0.85rem;"></div>
+            </div>
+
+            <!-- Biometric Summary Card -->
+            <div class="card dash-subcard">
+              <h4 style="font-size: 1.05rem; margin-bottom: 0.95rem;">Biometric Status</h4>
+
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div class="dash-status-row">
+                  <div style="display: flex; align-items: center; gap: 0.55rem;">
+                    <span class="badge badge-primary">Face</span>
+                    <span style="font-size: 0.86rem; font-weight: 600;">Face ID</span>
+                  </div>
+                  <span class="badge badge-safe">Enrolled</span>
+                </div>
+
+                <div class="dash-status-row">
+                  <div style="display: flex; align-items: center; gap: 0.55rem;">
+                    <span class="badge" style="background: #EEF2FF; color: #4338CA;">Voice</span>
+                    <span style="font-size: 0.86rem; font-weight: 600;">Voice ID</span>
+                  </div>
+                  <span id="student-voice-badge" class="badge"
+                    style="background: #FFFFFF; border: 1px solid var(--dash-border); color: var(--text-muted);">Checking...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Raise Request Tab -->
+        <div id="tab-requests" class="tab-pane">
+          <div class="grid-cards" style="align-items: start;">
+
+            <!-- Submit Request Form -->
+            <div class="card dash-subcard">
+              <h3 style="font-size: 1.05rem; margin-bottom: 1rem;">New Request</h3>
+
+              <div id="req-submit-alert" class="alert-banner alert-error"></div>
+
+              <div class="input-group">
+                <label class="input-label" for="req-subject-select">Course</label>
+                <select id="req-subject-select" class="input-control">
+                  <option value="">Loading courses...</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="req-category">Category</label>
+                <select id="req-category" class="input-control">
+                  <option value="Attendance Correction">Attendance Correction</option>
+                  <option value="QR / Biometric Issue">QR / Biometric Issue</option>
+                  <option value="Course Enrollment">Course Enrollment</option>
+                  <option value="Medical / Leave">Medical / Leave</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="req-title">Subject</label>
+                <input type="text" id="req-title" class="input-control" maxlength="150" placeholder="Brief summary">
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="req-description">Description</label>
+                <textarea id="req-description" class="input-control" rows="4" maxlength="2000"
+                  placeholder="Include date and session details"></textarea>
+              </div>
+
+              <button id="btn-submit-request" class="btn btn-primary" style="width: 100%;">
+                <span class="material-symbols-outlined ms-sm">send</span>
+                <span>Submit Request</span>
+              </button>
+            </div>
+
+            <!-- Submitted Requests History -->
+            <div class="card dash-subcard">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.95rem;">
+                <h3 style="font-size: 1.05rem; margin: 0;">Requests</h3>
+                <button id="btn-refresh-student-requests" class="btn btn-secondary btn-sm">
+                  <span class="material-symbols-outlined ms-xs">refresh</span>
+                  <span>Refresh</span>
+                </button>
+              </div>
+
+              <div id="student-requests-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="text-align: center; color: var(--text-muted); font-size: 0.84rem; padding: 1.5rem 0;">
+                  Loading...</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 6. Notifications & Semester Transition Tab -->
+        <div id="tab-notifications" class="tab-pane">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.1rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">Notifications</h3>
+            <button id="btn-refresh-notifications" class="btn btn-secondary btn-sm">
+              <span class="material-symbols-outlined ms-xs">refresh</span>
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          <div id="student-notifications-list" style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem 0;">Loading...
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- JOIN SUBJECT MODAL -->
+    <div id="join-modal" class="modal-backdrop">
+      <div class="modal-window">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-size: 1.2rem; margin: 0;">Join Course</h3>
+          <button id="btn-close-join" class="modal-close-icon-btn" aria-label="Close modal">
+            <span class="material-symbols-outlined ms-sm">close</span>
+          </button>
+        </div>
+
+        <div id="join-alert-banner" class="alert-banner alert-error"></div>
+
+        <div class="input-group">
+          <label class="input-label" for="join-subject-code-input">Course ID or Subject Code</label>
+          <input type="text" id="join-subject-code-input" class="input-control" placeholder="e.g. 1 or CS-101" required>
+        </div>
+
+        <div class="modal-actions-row" style="display: flex; gap: 0.65rem; margin-top: 1rem;">
+          <button id="btn-cancel-join" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+          <button id="btn-submit-enroll" class="btn btn-primary" style="flex: 1;">Enroll</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/api.js?v=2"></script>
+  <script src="js/camera.js"></script>
+  <script>
+    let activeStudentId = null;
+    let activeStudentProfile = null;
+    let studentStandingCache = null;
+    let enrolledSubjectsCache = [];
+    let qrCodeScannerInstance = null;
+    let subjectChartInstance = null;
+    let selectedSemesterView = null;
+    let rawEnrolledItemsCache = [];
+    let mediaRecorderInstance = null;
+    let activeMicStream = null;
+    let recordedChunks = [];
+    let recordedVoiceBlob = null;
+    let recordedUploadBlob = null;
+    let recordedUploadExt = 'webm';
+    let voicePreviewUrl = null;
+    let recordingTimerInterval = null;
+    let recordingSeconds = 0;
+    let notifPollInterval = null;
+    let lastKnownUnreadCount = 0;
+
+    function switchStudentTab(targetId) {
+      const container = document.querySelector('#student-dashboard .tabs-header');
+      if (!container) return;
+      const cardParent = container.closest('.card') || document;
+      container.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.getAttribute('data-target') === targetId) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      cardParent.querySelectorAll('.tab-pane').forEach(pane => {
+        if (pane.id === targetId) {
+          pane.classList.add('active');
+        } else {
+          pane.classList.remove('active');
+        }
+      });
+      if (targetId === 'tab-notifications') {
+        markStudentNotificationsRead();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('#student-dashboard .tabs-header .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.getAttribute('data-target') === 'tab-notifications') {
+            markStudentNotificationsRead();
+          }
+        });
+      });
+    });
+
+    document.getElementById('btn-open-attendance-log').addEventListener('click', () => {
+      switchStudentTab('tab-attendance-log');
+      const logPane = document.getElementById('tab-attendance-log');
+      if (logPane) logPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('btn-back-to-standing').addEventListener('click', () => {
+      switchStudentTab('tab-radar');
+    });
+
+    function formatSemesterLabel(sem) {
+      if (sem === null || sem === undefined || String(sem).trim() === '') return 'Not Set';
+      const s = String(sem).trim();
+      return /^\d+$/.test(s) ? `Semester ${s}` : s;
+    }
+
+    function hashStudentAvatarSeed(seed) {
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) {
+        h ^= seed.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function renderStudentProfileAvatar(profile) {
+      try {
+        const container = document.getElementById('dash-student-avatar');
+        if (!container) return;
+
+        const safeProfile = profile || {};
+        const seedKey = `${safeProfile.student_id || activeStudentId || 0}|${safeProfile.enrollment_number || ''}|${safeProfile.name || 'Student'}`;
+        const h = hashStudentAvatarSeed(seedKey);
+
+        const bgPalettes = [
+          ['#DCFCE7', '#BBF7D0'],
+          ['#ECFCCB', '#D9F99D'],
+          ['#E0F2FE', '#BAE6FD'],
+          ['#FEF3C7', '#FDE68A'],
+          ['#EDE9FE', '#DDD6FE'],
+          ['#CCFBF1', '#99F6E4']
+        ];
+        const skinTones = ['#F6D0B1', '#E8B892', '#D49A70', '#F9DBC2', '#C5865B'];
+        const hairTones = ['#0F172A', '#2D1E17', '#432818', '#1E293B', '#3E2723'];
+        const shirtTones = ['#0B3B24', '#0F766E', '#1D4ED8', '#B45309', '#4338CA', '#082919'];
+        const collarTones = ['#D8FF2A', '#FFFFFF', '#ECFCCB', '#FDE68A'];
+
+        const bg = bgPalettes[h % bgPalettes.length];
+        const skin = skinTones[(h >>> 4) % skinTones.length];
+        const hair = hairTones[(h >>> 8) % hairTones.length];
+        const shirt = shirtTones[(h >>> 12) % shirtTones.length];
+        const collar = collarTones[(h >>> 16) % collarTones.length];
+        const hairVariant = (h >>> 19) % 3;
+        const hasGlasses = ((h >>> 22) % 3) === 0;
+        const gradId = `stuAvatarGrad_${h}`;
+
+        const hairSvg = hairVariant === 0
+          ? `<path d="M17 28C17 15 24 10 32 10C40 10 47 15 47 28C43 21 38 19 32 19C26 19 21 21 17 28Z" fill="${hair}"/>`
+          : hairVariant === 1
+            ? `<path d="M16 30C16 14 23 9 32 9C41 9 48 14 48 30C44 22 39 20 32 21.5C25 23 20 22 16 30Z" fill="${hair}"/>`
+            : `<circle cx="32" cy="18" r="13.5" fill="${hair}"/>`;
+
+        const glassesSvg = hasGlasses
+          ? `<rect x="22.5" y="26.5" width="7.5" height="5.5" rx="2" fill="none" stroke="#082919" stroke-width="1.4"/><rect x="34" y="26.5" width="7.5" height="5.5" rx="2" fill="none" stroke="#082919" stroke-width="1.4"/><line x1="30" y1="29.2" x2="34" y2="29.2" stroke="#082919" stroke-width="1.4"/>`
+          : '';
+
+        container.innerHTML = `
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${bg[0]}"/>
+                <stop offset="100%" stop-color="${bg[1]}"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="32" fill="url(#${gradId})"/>
+            <g class="student-avatar-character">
+              <path d="M11 64C11 49.5 20.5 42.5 32 42.5C43.5 42.5 53 49.5 53 64Z" fill="${shirt}"/>
+              <path d="M26 42.5L32 50L38 42.5" fill="${collar}"/>
+              <rect x="28" y="36.5" width="8" height="9" rx="4" fill="${skin}"/>
+              <circle cx="32" cy="28.5" r="12.5" fill="${skin}"/>
+              ${hairSvg}
+              <circle class="student-avatar-eye" cx="26.5" cy="29.2" r="1.5" fill="#082919"/>
+              <circle class="student-avatar-eye" cx="37.5" cy="29.2" r="1.5" fill="#082919"/>
+              ${glassesSvg}
+              <path d="M27.8 34.5C29.8 36.4 34.2 36.4 36.2 34.5" fill="none" stroke="#082919" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+          </svg>
+        `;
+      } catch (e) { }
+    }
+
+    function renderStudentHeader(profile) {
+      if (!profile) return;
+      const name = profile.name || 'Student';
+      const enrollment = profile.enrollment_number || '--';
+      const semesterText = formatSemesterLabel(profile.semester);
+      const idVal = profile.student_id || activeStudentId || '--';
+
+      document.getElementById('dash-student-name').textContent = `Welcome, ${name}`;
+      document.getElementById('dash-student-enrollment').textContent = `Enrollment: ${enrollment}`;
+      document.getElementById('dash-student-semester').textContent = semesterText;
+      document.getElementById('dash-student-id-tag').textContent = `STUDENT ID #${idVal}`;
+      renderStudentProfileAvatar(profile);
+
+      const voiceBadge = document.getElementById('student-voice-badge');
+      if (voiceBadge && typeof profile.voice_enrolled === 'boolean') {
+        if (profile.voice_enrolled) {
+          voiceBadge.className = 'badge badge-safe';
+          voiceBadge.textContent = 'Enrolled';
+        } else {
+          voiceBadge.className = 'badge badge-warning';
+          voiceBadge.textContent = 'Not Enrolled';
+        }
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'SAFE') return 'badge-safe';
+      if (status === 'WARNING') return 'badge-warning';
+      if (status === 'DEBARRED') return 'badge-critical';
+      return '';
+    }
+
+    function formatDateAndTime(ts) {
+      if (!ts) return { date: '--', time: '--' };
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return { date: '--', time: '--' };
+      return {
+        date: d.toLocaleDateString([], { year: 'numeric', month: 'short', day: '2-digit' }),
+        time: d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+    }
+
+    // Auto-Restore Active Student Session with Expiry Guard (OWASP 2025 Standard)
+    const savedStudent = SnapClass.session.get('snapclass_student');
+    if (savedStudent) {
+      if (typeof savedStudent === 'object' && savedStudent.student_id) {
+        activeStudentId = parseInt(savedStudent.student_id);
+        activeStudentProfile = savedStudent;
+      } else {
+        activeStudentId = parseInt(savedStudent);
+      }
+
+      if (activeStudentId) {
+        document.getElementById('student-login-view').style.display = 'none';
+        document.getElementById('student-dashboard').style.display = 'block';
+        document.getElementById('btn-header-logout').style.display = 'inline-flex';
+        if (activeStudentProfile) renderStudentHeader(activeStudentProfile);
+        else renderStudentProfileAvatar({ student_id: activeStudentId });
+        loadStudentDashboard();
+        checkUrlForQrParams();
+      }
+    }
+
+    // Login Face ID
+    const btnStartCam = document.getElementById('btn-start-student-cam');
+    const btnVerifyFace = document.getElementById('btn-verify-face');
+
+    btnStartCam.addEventListener('click', async () => {
+      SnapClass.setLoading(btnStartCam, true);
+      const ok = await CameraEngine.start('student-video', 'user');
+      SnapClass.setLoading(btnStartCam, false);
+      if (ok) {
+        btnStartCam.style.display = 'none';
+        btnVerifyFace.style.display = 'inline-flex';
+        SnapClass.hideAlert('login-alert-banner');
+      }
+    });
+
+    btnVerifyFace.addEventListener('click', async () => {
+      SnapClass.setLoading(btnVerifyFace, true);
+      SnapClass.hideAlert('login-alert-banner');
+
+      try {
+        const imageBlob = await CameraEngine.captureBlob('student-video');
+        if (!imageBlob) throw new Error('Could not capture frame from camera.');
+
+        const formData = new FormData();
+        formData.append('image', imageBlob, 'frame.jpg');
+
+        const res = await SnapClass.postForm('/auth/student/face-login', formData);
+
+        if (res.success && res.student_id) {
+          activeStudentId = res.student_id;
+          activeStudentProfile = res.student || {
+            student_id: res.student_id,
+            name: res.name,
+            enrollment_number: res.enrollment_number,
+            semester: res.semester,
+            voice_enrolled: res.voice_enrolled
+          };
+          // Secure 24-hour cryptographic session envelope
+          SnapClass.session.save('snapclass_student', activeStudentProfile, res.token, 1440);
+          renderStudentHeader(activeStudentProfile);
+          SnapClass.showToast(`Welcome, ${activeStudentProfile.name || 'Student'}!`, 'success');
+          CameraEngine.stop();
+          document.getElementById('student-login-view').style.display = 'none';
+          document.getElementById('student-dashboard').style.display = 'block';
+          document.getElementById('btn-header-logout').style.display = 'inline-flex';
+          loadStudentDashboard();
+          checkUrlForQrParams();
+        }
+      } catch (err) {
+        SnapClass.showAlert('login-alert-banner', err.message || 'Face identity mismatch.', 'error');
+        SnapClass.showToast(err.message || 'Verification failed', 'error');
+      } finally {
+        SnapClass.setLoading(btnVerifyFace, false, 'Verify & Sign In');
+      }
+    });
+
+    function checkUrlForQrParams() {
+      const params = new URLSearchParams(window.location.search);
+      const subId = params.get('subject-id') || params.get('subject_id');
+      const token = params.get('qr-token') || params.get('token');
+      if (subId && token && activeStudentId) {
+        executeQrAttendance(parseInt(subId), token);
+      }
+    }
+
+    // QR Scanner Modal Management
+    const qrModal = document.getElementById('qr-scan-modal');
+    const btnTriggerQr = document.getElementById('btn-trigger-qr-scanner');
+    const btnCloseQrModal = document.getElementById('btn-close-qr-modal');
+
+    btnTriggerQr.addEventListener('click', () => {
+      const semNote = document.getElementById('qr-active-sem-note');
+      if (semNote && activeStudentProfile) {
+        semNote.textContent = `Check-in restricted to your active semester: ${formatSemesterLabel(activeStudentProfile.semester)} (enrolled courses only).`;
+      }
+      qrModal.classList.add('active');
+      startLiveQrScanner();
+    });
+
+    btnCloseQrModal.addEventListener('click', () => {
+      stopLiveQrScanner();
+      qrModal.classList.remove('active');
+    });
+
+    function startLiveQrScanner() {
+      SnapClass.hideAlert('qr-scan-alert');
+      if (typeof Html5Qrcode === 'undefined') {
+        return SnapClass.showAlert('qr-scan-alert', 'QR Scanner engine loading, please use manual entry if camera unavailable.', 'warning');
+      }
+
+      try {
+        qrCodeScannerInstance = new Html5Qrcode("html5-qr-reader");
+        qrCodeScannerInstance.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            stopLiveQrScanner();
+            handleQrCodeScanResult(decodedText);
+          },
+          () => { }
+        ).catch(() => {
+          SnapClass.showAlert('qr-scan-alert', 'Camera permission required for QR scanning. You can enter passcode below.', 'warning');
+        });
+      } catch (e) {
+        SnapClass.showAlert('qr-scan-alert', 'Failed to initialize camera scanner.', 'error');
+      }
+    }
+
+    function stopLiveQrScanner() {
+      if (qrCodeScannerInstance) {
+        qrCodeScannerInstance.stop().then(() => qrCodeScannerInstance.clear()).catch(() => { });
+        qrCodeScannerInstance = null;
+      }
+    }
+
+    function handleQrCodeScanResult(scannedText) {
+      try {
+        let subId = null;
+        let token = null;
+
+        if (scannedText.startsWith('{')) {
+          const parsed = JSON.parse(scannedText);
+          subId = parsed.subject_id;
+          token = parsed.token;
+        } else if (scannedText.includes('?')) {
+          const url = new URL(scannedText);
+          subId = url.searchParams.get('subject_id') || url.searchParams.get('subject-id');
+          token = url.searchParams.get('token') || url.searchParams.get('qr-token');
+        } else {
+          token = scannedText.trim();
+        }
+
+        if (token) {
+          executeQrAttendance(subId, token);
+        } else {
+          throw new Error('Unrecognized QR format.');
+        }
+      } catch (e) {
+        SnapClass.showAlert('qr-scan-alert', 'Invalid QR code. Please scan the classroom screen.', 'error');
+      }
+    }
+
+    document.getElementById('btn-submit-manual-qr').addEventListener('click', () => {
+      const subInput = document.getElementById('qr-manual-subject-id').value.trim();
+      const passInput = document.getElementById('qr-manual-passcode').value.trim();
+
+      if (!passInput) {
+        return SnapClass.showAlert('qr-scan-alert', 'Please enter the session passcode.', 'error');
+      }
+
+      executeQrAttendance(subInput ? parseInt(subInput) : null, passInput);
+    });
+
+    async function executeQrAttendance(subjectId, token) {
+      if (!activeStudentId) return;
+
+      SnapClass.hideAlert('qr-scan-alert');
+      try {
+        const activeSem = activeStudentProfile && activeStudentProfile.semester ? String(activeStudentProfile.semester).trim() : '';
+        const activeSemCourses = enrolledSubjectsCache.filter(s => {
+          const sSem = s && s.semester ? String(s.semester).trim() : '';
+          return !activeSem || !sSem || sSem === activeSem;
+        });
+
+        if (!subjectId && activeSemCourses.length === 1) {
+          subjectId = activeSemCourses[0].subject_id;
+        }
+        if (!subjectId) {
+          return SnapClass.showAlert('qr-scan-alert', 'Please include the Course ID for your current-semester class.', 'error');
+        }
+
+        const matchedCourse = enrolledSubjectsCache.find(s => Number(s.subject_id) === Number(subjectId));
+        if (matchedCourse && activeSem && matchedCourse.semester && String(matchedCourse.semester).trim() !== activeSem) {
+          const lockedMsg = 'Attendance cannot be marked for previous semester subjects.';
+          SnapClass.showAlert('qr-scan-alert', lockedMsg, 'error');
+          SnapClass.showToast(lockedMsg, 'error');
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('subject_id', subjectId);
+        formData.append('token', token);
+        formData.append('student_id', activeStudentId);
+
+        const res = await SnapClass.postForm('/attendance/qr-checkin', formData);
+        if (res.success) {
+          SnapClass.showToast(
+            res.message || 'Attendance Verified and Recorded!',
+            res.already_marked ? 'info' : 'success'
+          );
+          qrModal.classList.remove('active');
+          stopLiveQrScanner();
+          loadStudentDashboard();
+        }
+      } catch (err) {
+        SnapClass.showAlert('qr-scan-alert', err.message || 'QR Verification failed.', 'error');
+        SnapClass.showToast(err.message || 'QR check-in failed', 'error');
+      }
+    }
+
+    // Registration
+    const regModal = document.getElementById('register-modal');
+    const btnStartRegCam = document.getElementById('btn-start-reg-cam');
+    const btnCaptureReg = document.getElementById('btn-capture-reg');
+
+    function resetRegModalState() {
+      SnapClass.hideAlert('reg-alert-banner');
+      btnStartRegCam.style.display = 'inline-flex';
+      btnCaptureReg.style.display = 'none';
+    }
+
+    document.getElementById('btn-open-register').addEventListener('click', () => {
+      resetRegModalState();
+      regModal.classList.add('active');
+    });
+
+    document.getElementById('btn-close-register').addEventListener('click', () => {
+      regModal.classList.remove('active');
+      CameraEngine.stop();
+      resetRegModalState();
+    });
+
+    btnStartRegCam.addEventListener('click', async () => {
+      SnapClass.setLoading(btnStartRegCam, true);
+      const ok = await CameraEngine.start('reg-video', 'user');
+      SnapClass.setLoading(btnStartRegCam, false, 'Start Camera');
+      if (ok) {
+        btnStartRegCam.style.display = 'none';
+        btnCaptureReg.style.display = 'inline-flex';
+      }
+    });
+
+    btnCaptureReg.addEventListener('click', async () => {
+      const nameInput = document.getElementById('reg-full-name');
+      const enrollInput = document.getElementById('reg-enrollment-number');
+      const semSelect = document.getElementById('reg-semester');
+
+      const isNameValid = SnapClass.validateInput(nameInput, val => val.trim().length >= 2, 'Name must be at least 2 characters.');
+      const isEnrollValid = SnapClass.validateInput(enrollInput, val => /^[A-Za-z0-9\-_/]{2,50}$/.test(val.trim()), 'Enter a valid enrollment number (2-50 chars).');
+      const isSemValid = SnapClass.validateInput(semSelect, val => val.trim().length >= 1, 'Please select your semester.');
+      if (!isNameValid || !isEnrollValid || !isSemValid) return;
+
+      SnapClass.setLoading(btnCaptureReg, true);
+      SnapClass.hideAlert('reg-alert-banner');
+
+      try {
+        const imageBlob = await CameraEngine.captureBlob('reg-video');
+        if (!imageBlob) throw new Error('Could not capture frame.');
+
+        const formData = new FormData();
+        formData.append('name', nameInput.value.trim());
+        formData.append('enrollment_number', enrollInput.value.trim().toUpperCase());
+        formData.append('semester', semSelect.value.trim());
+        formData.append('image', imageBlob, 'register.jpg');
+
+        const res = await SnapClass.postForm('/auth/student/register', formData);
+        if (res.success) {
+          SnapClass.showToast('Biometrics enrolled! You can now sign in.', 'success');
+          nameInput.value = '';
+          enrollInput.value = '';
+          semSelect.value = '';
+          regModal.classList.remove('active');
+          CameraEngine.stop();
+          resetRegModalState();
+        }
+      } catch (err) {
+        SnapClass.showAlert('reg-alert-banner', err.message || 'Registration failed.', 'error');
+      } finally {
+        SnapClass.setLoading(btnCaptureReg, false, 'Capture & Enroll');
+      }
+    });
+
+    // Dashboard Data Loading
+    async function loadStudentDashboard() {
+      if (!activeStudentId) return;
+
+      try {
+        const standing = await SnapClass.get(`/insights/student-standing/${activeStudentId}`, { tokenKey: 'snapclass_student' });
+        studentStandingCache = standing;
+
+        if (standing.student) {
+          activeStudentProfile = standing.student;
+          const existingToken = SnapClass.session.getToken('snapclass_student');
+          if (existingToken) {
+            SnapClass.session.save('snapclass_student', standing.student, existingToken, 1440);
+          }
+          renderStudentHeader(standing.student);
+        }
+
+        const semViews = standing.semester_views || {};
+        const semKeys = Object.keys(semViews);
+        const activeSem = activeStudentProfile && activeStudentProfile.semester ? String(activeStudentProfile.semester).trim() : '';
+
+        if (!selectedSemesterView || !semViews[selectedSemesterView]) {
+          selectedSemesterView = (activeSem && semViews[activeSem]) ? activeSem : (semKeys[0] || activeSem || 'General');
+        }
+
+        renderSemesterSwitcherBars(standing.semester_summary || []);
+        renderSemesterSummary(standing.semester_summary || []);
+        renderActiveSemesterInterface();
+        populateSemesterFilter(standing.semester_summary || [], standing.subject_reports || []);
+        populateSubjectFilter(standing.subject_reports || []);
+        renderAttendanceRecords();
+      } catch (err) {
+        SnapClass.showToast('Unable to load attendance standing right now.', 'error');
+      }
+
+      loadStudentCourses();
+      loadRequestOptions();
+      loadStudentRequests();
+      loadStudentNotifications();
+      startNotificationPolling();
+    }
+
+    function selectSemesterWorkspace(semKey) {
+      selectedSemesterView = String(semKey);
+      renderSemesterSwitcherBars((studentStandingCache && studentStandingCache.semester_summary) || []);
+      renderActiveSemesterInterface();
+      renderCoursesForSelectedSemester();
+    }
+
+    function renderSemesterSwitcherBars(semesters) {
+      const radarBar = document.getElementById('semester-switcher-bar');
+      const coursesBar = document.getElementById('courses-semester-switcher');
+      const semViews = (studentStandingCache && studentStandingCache.semester_views) || {};
+      const list = (semesters && semesters.length > 0)
+        ? semesters
+        : Object.keys(semViews).map(k => ({ semester: k, is_current_semester: semViews[k].is_current_semester }));
+
+      [radarBar, coursesBar].forEach(bar => {
+        if (!bar) return;
+        bar.innerHTML = '';
+        list.forEach(item => {
+          const semVal = String(item.semester);
+          const isSelected = semVal === String(selectedSemesterView);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isSelected ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+          const tag = item.is_current_semester ? ' (Current)' : ' (History)';
+          btn.textContent = `${formatSemesterLabel(semVal)}${tag}`;
+          btn.addEventListener('click', () => selectSemesterWorkspace(semVal));
+          bar.appendChild(btn);
+        });
+      });
+    }
+
+    function renderActiveSemesterInterface() {
+      if (!studentStandingCache) return;
+      const semViews = studentStandingCache.semester_views || {};
+      const view = semViews[selectedSemesterView] || {
+        semester: selectedSemesterView,
+        is_current_semester: true,
+        total_classes: 0,
+        attended_classes: 0,
+        overall_pct: 100,
+        streak: 0,
+        safe_skips: 0,
+        habits: [],
+        risk_profile: null,
+        subject_reports: []
+      };
+
+      const bannerEl = document.getElementById('active-sem-view-banner');
+      if (bannerEl) {
+        const semTitle = formatSemesterLabel(view.semester);
+        if (view.is_current_semester) {
+          bannerEl.innerHTML = `${SnapClass.escapeHtml(semTitle)} — <span style="color: var(--status-safe);">Active Semester Interface</span>`;
+        } else {
+          bannerEl.innerHTML = `${SnapClass.escapeHtml(semTitle)} — <span style="color: var(--status-warning);">Read-Only History Mode (Attendance locked)</span>`;
+        }
+      }
+
+      const fillStroke = document.getElementById('meter-fill-stroke');
+      const pctText = document.getElementById('meter-pct-text');
+      const tierBadge = document.getElementById('tier-badge');
+      const recText = document.getElementById('tier-recommendation');
+
+      const pct = typeof view.overall_pct === 'number' ? view.overall_pct : 100;
+      pctText.textContent = view.total_classes === 0 ? '--%' : `${pct}%`;
+
+      const circumference = 2 * Math.PI * 90;
+      const drawPct = view.total_classes === 0 ? 100 : pct;
+      const offset = circumference - (drawPct / 100) * circumference;
+      fillStroke.style.strokeDashoffset = offset;
+
+      if (view.total_classes === 0) {
+        fillStroke.style.stroke = 'var(--primary)';
+        tierBadge.className = 'badge badge-primary';
+        tierBadge.textContent = 'No Sessions Logged';
+        recText.textContent = `No classes recorded yet in ${formatSemesterLabel(view.semester)}.`;
+      } else if (pct >= 85) {
+        fillStroke.style.stroke = 'var(--status-safe)';
+        tierBadge.className = 'badge badge-safe';
+        tierBadge.textContent = 'High Standing';
+        recText.textContent = (view.risk_profile && view.risk_profile.recommendation) || 'Consistent attendance maintained.';
+      } else if (pct >= 75) {
+        fillStroke.style.stroke = 'var(--status-warning)';
+        tierBadge.className = 'badge badge-warning';
+        tierBadge.textContent = 'At Risk Notice';
+        recText.textContent = (view.risk_profile && view.risk_profile.recommendation) || 'Stay consistent to remain above 75%.';
+      } else {
+        fillStroke.style.stroke = 'var(--status-critical)';
+        tierBadge.className = 'badge badge-critical';
+        tierBadge.textContent = 'Debarment Alert';
+        recText.textContent = (view.risk_profile && view.risk_profile.recommendation) || 'Attendance is below 75%.';
+      }
+
+      document.getElementById('stat-streak-val').textContent = `${view.streak || 0}`;
+      document.getElementById('stat-safe-skips').textContent = `${view.safe_skips || 0}`;
+
+      const habitContainer = document.getElementById('habit-bars-list');
+      if (view.habits && view.habits.length > 0) {
+        habitContainer.innerHTML = '';
+        view.habits.forEach(h => {
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.justifyContent = 'space-between';
+          row.style.alignItems = 'center';
+          row.style.fontSize = '0.82rem';
+          row.innerHTML = `
+            <span style="color: var(--text-muted);">${SnapClass.escapeHtml(h.day)}</span>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <div style="width:90px; height:6px; background:#E2E8F0; border-radius:3px; overflow:hidden;">
+                <div style="width:${Number(h.pct) || 0}%; height:100%; background:var(--primary);"></div>
+              </div>
+              <span style="font-weight:700; color:var(--text-heading);">${Number(h.pct) || 0}%</span>
+            </div>
+          `;
+          habitContainer.appendChild(row);
+        });
+      } else {
+        habitContainer.innerHTML = `<div style="color: var(--text-muted); font-size: 0.82rem;">No attendance logged in ${SnapClass.escapeHtml(formatSemesterLabel(view.semester))} yet.</div>`;
+      }
+
+      const semSubjects = view.subject_reports || [];
+      renderSubjectReports(semSubjects);
+      renderStudentCharts(semSubjects);
+    }
+
+    function renderSemesterSummary(semesters) {
+      const grid = document.getElementById('semester-summary-grid');
+      grid.innerHTML = '';
+
+      if (!semesters || semesters.length === 0) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">No semester attendance records yet.</div>';
+        return;
+      }
+
+      semesters.forEach(item => {
+        const semLabel = formatSemesterLabel(item.semester);
+        const pctDisplay = item.attendance_pct === null ? '--%' : `${item.attendance_pct}%`;
+        const badgeClass = getStatusBadgeClass(item.status) || 'badge-primary';
+        const statusLabel = item.status === 'NO_DATA' ? 'No Sessions' : item.status;
+        const curBadge = item.is_current_semester ? '<span class="badge badge-safe">Current</span>' : '';
+
+        const card = document.createElement('div');
+        card.className = 'card card-hover';
+        card.style.cursor = 'pointer';
+        card.style.background = 'var(--surface-subtle)';
+        card.style.boxShadow = 'none';
+        if (String(item.semester) === String(selectedSemesterView)) {
+          card.style.border = '1.5px solid var(--primary-border)';
+        }
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+            <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+              <span class="badge badge-primary">${SnapClass.escapeHtml(semLabel)}</span>
+              ${curBadge}
+            </div>
+            <span class="badge ${badgeClass}">${SnapClass.escapeHtml(statusLabel)}</span>
+          </div>
+          <div style="font-size:1.75rem; font-weight:800; color:var(--text-heading); margin-bottom:0.2rem;">${SnapClass.escapeHtml(pctDisplay)}</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">
+            ${item.attended_classes}/${item.total_classes} classes • ${item.subject_count} ${item.subject_count === 1 ? 'course' : 'courses'}
+          </div>
+        `;
+        card.addEventListener('click', () => selectSemesterWorkspace(item.semester));
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSubjectReports(subjects) {
+      const grid = document.getElementById('subject-report-grid');
+      grid.innerHTML = '';
+
+      if (!subjects || subjects.length === 0) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">No enrolled or logged subjects yet.</div>';
+        return;
+      }
+
+      subjects.forEach(sub => {
+        const pctDisplay = sub.attendance_pct === null ? '--%' : `${sub.attendance_pct}%`;
+        const badgeClass = getStatusBadgeClass(sub.status) || 'badge-primary';
+        const statusLabel = sub.status === 'NO_DATA' ? 'No Sessions' : sub.status;
+        const latestRec = (sub.records && sub.records.length > 0) ? sub.records[0] : null;
+        const latest = latestRec ? formatDateAndTime(latestRec.timestamp) : null;
+        const latestMethod = latestRec ? (latestRec.method_label || 'QR Code') : '';
+        const curSemBadge = sub.is_current_semester ? '<span class="badge badge-safe">Current Sem</span>' : '';
+
+        const card = document.createElement('div');
+        card.className = 'card card-hover';
+        card.style.cursor = 'pointer';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.4rem; margin-bottom:0.5rem;">
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              <span class="badge badge-primary">${SnapClass.escapeHtml(sub.subject_code)}</span>
+              <span class="badge" style="background:var(--surface-subtle);">${SnapClass.escapeHtml(formatSemesterLabel(sub.semester))}</span>
+              ${curSemBadge}
+            </div>
+            <span class="badge ${badgeClass}">${SnapClass.escapeHtml(statusLabel)}</span>
+          </div>
+          <h4 style="font-size:1.02rem; margin-bottom:0.35rem;">${SnapClass.escapeHtml(sub.subject_code)} — ${SnapClass.escapeHtml(sub.subject_name)}</h4>
+          <div style="font-size:1.45rem; font-weight:800; color:var(--text-heading); margin-bottom:0.35rem;">
+            ${SnapClass.escapeHtml(pctDisplay)}
+            <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">(${sub.attended_classes}/${sub.total_classes})</span>
+          </div>
+          <div style="font-size:0.76rem; color:var(--text-muted);">
+            ${latest ? `Last log: ${SnapClass.escapeHtml(latest.date)} at ${SnapClass.escapeHtml(latest.time)} (${SnapClass.escapeHtml(latestMethod)})` : 'No attendance entries yet'}
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          document.getElementById('report-semester-filter').value = 'all';
+          document.getElementById('report-subject-filter').value = String(sub.subject_id);
+          renderAttendanceRecords();
+          switchStudentTab('tab-attendance-log');
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderStudentCharts(subjects) {
+      const subCanvas = document.getElementById('student-subject-chart');
+      const subEmpty = document.getElementById('subject-chart-empty');
+
+      if (subjectChartInstance) {
+        subjectChartInstance.destroy();
+        subjectChartInstance = null;
+      }
+
+      if (typeof Chart === 'undefined') return;
+
+      const subjectsWithLogs = (subjects || []).filter(s => s.total_classes > 0);
+      if (subjectsWithLogs.length === 0) {
+        subCanvas.parentElement.style.display = 'none';
+        subEmpty.style.display = 'block';
+      } else {
+        subCanvas.parentElement.style.display = 'block';
+        subEmpty.style.display = 'none';
+        const labels = subjectsWithLogs.map(s => {
+          const full = `${s.subject_code} — ${s.subject_name}`;
+          return full.length > 26 ? `${full.slice(0, 24)}…` : full;
+        });
+        const values = subjectsWithLogs.map(s => s.attendance_pct || 0);
+        const colors = values.map(v => v >= 85 ? '#059669' : (v >= 75 ? '#D97706' : '#DC2626'));
+
+        subjectChartInstance = new Chart(subCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Attendance %',
+              data: values,
+              backgroundColor: colors,
+              borderRadius: 6,
+              maxBarThickness: 48
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: (items) => {
+                    const idx = items[0].dataIndex;
+                    return subjectsWithLogs[idx] ? `${subjectsWithLogs[idx].subject_code} — ${subjectsWithLogs[idx].subject_name}` : '';
+                  },
+                  label: (ctx) => {
+                    const sub = subjectsWithLogs[ctx.dataIndex];
+                    return ` ${ctx.parsed.y}% (${sub.attended_classes}/${sub.total_classes})`;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: v => `${v}%` } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function populateSemesterFilter(semesters, subjects) {
+      const sel = document.getElementById('report-semester-filter');
+      const currentVal = sel.value || 'all';
+      const semSet = new Set();
+      (semesters || []).forEach(s => { if (s.semester) semSet.add(String(s.semester)); });
+      (subjects || []).forEach(s => { if (s.semester) semSet.add(String(s.semester)); });
+
+      sel.innerHTML = '<option value="all">All Semesters</option>';
+      [...semSet].forEach(sem => {
+        const opt = document.createElement('option');
+        opt.value = sem;
+        opt.textContent = formatSemesterLabel(sem);
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function populateSubjectFilter(subjects) {
+      const sel = document.getElementById('report-subject-filter');
+      const currentVal = sel.value || 'all';
+      sel.innerHTML = '<option value="all">All Subjects</option>';
+      (subjects || []).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = String(s.subject_id);
+        opt.textContent = `${s.subject_code} — ${s.subject_name}`;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    document.getElementById('report-semester-filter').addEventListener('change', renderAttendanceRecords);
+    document.getElementById('report-subject-filter').addEventListener('change', renderAttendanceRecords);
+
+    function renderAttendanceRecords() {
+      const tbody = document.getElementById('attendance-records-tbody');
+      if (!studentStandingCache) return;
+
+      const selectedSem = document.getElementById('report-semester-filter').value;
+      const selectedSub = document.getElementById('report-subject-filter').value;
+      let rows = [];
+
+      if (selectedSub === 'all') {
+        rows = studentStandingCache.recent_records || [];
+      } else {
+        const subId = parseInt(selectedSub, 10);
+        const match = (studentStandingCache.subject_reports || []).find(s => s.subject_id === subId);
+        if (match && match.records) {
+          rows = match.records.map(r => ({
+            subject_id: match.subject_id,
+            subject_name: match.subject_name,
+            subject_code: match.subject_code,
+            semester: match.semester,
+            timestamp: r.timestamp,
+            is_present: r.is_present,
+            method_label: r.method_label || 'QR Code'
+          }));
+        }
+      }
+
+      if (selectedSem !== 'all') {
+        rows = rows.filter(r => String(r.semester) === selectedSem);
+      }
+
+      tbody.innerHTML = '';
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1.25rem; color:var(--text-muted);">No attendance entries found for this selection.</td></tr>';
+        return;
+      }
+
+      rows.forEach(r => {
+        const dt = formatDateAndTime(r.timestamp);
+        const methodText = r.method_label || 'QR Code';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${SnapClass.escapeHtml(r.subject_code)}</strong> — ${SnapClass.escapeHtml(r.subject_name)}</td>
+          <td>${SnapClass.escapeHtml(formatSemesterLabel(r.semester))}</td>
+          <td>${SnapClass.escapeHtml(dt.date)} • ${SnapClass.escapeHtml(dt.time)}</td>
+          <td><span class="badge" style="background:var(--surface-subtle); color:var(--text-heading);">${SnapClass.escapeHtml(methodText)}</span></td>
+          <td><span class="badge ${r.is_present ? 'badge-safe' : 'badge-critical'}">${r.is_present ? 'Present' : 'Absent'}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadStudentCourses() {
+      try {
+        const res = await SnapClass.get(`/subjects/student/${activeStudentId}`, { tokenKey: 'snapclass_student' });
+        rawEnrolledItemsCache = (res.data || []).filter(i => i.subjects);
+        enrolledSubjectsCache = rawEnrolledItemsCache.map(i => i.subjects);
+        renderCoursesForSelectedSemester();
+      } catch (err) {
+        SnapClass.showToast('Could not load courses', 'error');
+      }
+    }
+
+    function renderCoursesForSelectedSemester() {
+      const grid = document.getElementById('courses-grid');
+      const joinBtn = document.getElementById('btn-open-join-modal');
+      grid.innerHTML = '';
+
+      const activeSem = activeStudentProfile && activeStudentProfile.semester ? String(activeStudentProfile.semester).trim() : '';
+      const targetSem = selectedSemesterView ? String(selectedSemesterView).trim() : activeSem;
+      const isViewingHistory = Boolean(activeSem && targetSem && targetSem !== activeSem);
+
+      if (joinBtn) {
+        joinBtn.style.display = isViewingHistory ? 'none' : 'inline-flex';
+      }
+
+      if (isViewingHistory) {
+        const lockBanner = document.createElement('div');
+        lockBanner.className = 'alert-banner alert-warning active';
+        lockBanner.style.gridColumn = '1 / -1';
+        lockBanner.style.marginBottom = '0.25rem';
+        lockBanner.textContent = `${formatSemesterLabel(targetSem)} is in Read-Only History Mode. Attendance and enrollment actions apply only to ${formatSemesterLabel(activeSem)}.`;
+        grid.appendChild(lockBanner);
+      }
+
+      if (!rawEnrolledItemsCache || rawEnrolledItemsCache.length === 0) {
+        grid.innerHTML += `<div class="card" style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No enrolled courses yet.</div>`;
+        return;
+      }
+
+      const filtered = rawEnrolledItemsCache.filter(item => {
+        const subSem = item.subjects && item.subjects.semester ? String(item.subjects.semester).trim() : activeSem;
+        return !targetSem || subSem === targetSem;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML += `<div class="card" style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No enrolled courses found for ${SnapClass.escapeHtml(formatSemesterLabel(targetSem))}.</div>`;
+        return;
+      }
+
+      filtered.sort((a, b) => (a.subjects.name || '').localeCompare(b.subjects.name || '')).forEach(item => {
+        const sub = item.subjects;
+        const isCur = activeSem && String(sub.semester || activeSem).trim() === activeSem;
+        const semBadge = sub.semester ? `<span class="badge badge-primary">${SnapClass.escapeHtml(formatSemesterLabel(sub.semester))}</span>` : '';
+        const curBadge = isCur ? `<span class="badge badge-safe">Current Sem</span>` : `<span class="badge" style="background: var(--surface-subtle);">History (Read-Only)</span>`;
+        const teacherInfo = sub.teachers && sub.teachers.name ? ` • ${SnapClass.escapeHtml(sub.teachers.name)}` : '';
+
+        const actionArea = isCur
+          ? `<button onclick="unenrollSubject(${Number(sub.subject_id)})" class="btn btn-danger btn-sm" style="width: 100%;">Unenroll</button>`
+          : `<div style="font-size: 0.76rem; color: var(--text-muted); text-align: center; padding: 0.45rem; background: var(--surface-subtle); border-radius: var(--radius-sm);">Attendance Locked (Previous Semester)</div>`;
+
+        const card = document.createElement('div');
+        card.className = 'card card-hover';
+        if (isCur) card.style.border = '1.5px solid var(--primary-border)';
+        card.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; gap:0.35rem; flex-wrap:wrap;">
+            <span class="badge badge-primary">${SnapClass.escapeHtml(sub.subject_code)}</span>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              ${curBadge}
+              ${semBadge}
+              <span class="badge" style="background: var(--surface-subtle);">Sec ${SnapClass.escapeHtml(sub.section)}</span>
+            </div>
+          </div>
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">${SnapClass.escapeHtml(sub.subject_code)} — ${SnapClass.escapeHtml(sub.name)}</h4>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;">Course Roster ID: #${Number(sub.subject_id)}${teacherInfo}</div>
+          ${actionArea}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    const joinModal = document.getElementById('join-modal');
+    document.getElementById('btn-open-join-modal').addEventListener('click', () => joinModal.classList.add('active'));
+    document.getElementById('btn-close-join').addEventListener('click', () => joinModal.classList.remove('active'));
+    document.getElementById('btn-cancel-join').addEventListener('click', () => joinModal.classList.remove('active'));
+
+    document.getElementById('btn-submit-enroll').addEventListener('click', async () => {
+      const codeInput = document.getElementById('join-subject-code-input');
+      const isValid = SnapClass.validateInput(codeInput, val => val.trim().length >= 1, 'Please enter a valid Course ID or Subject Code.');
+      if (!isValid) return;
+
+      const btn = document.getElementById('btn-submit-enroll');
+      SnapClass.setLoading(btn, true);
+      SnapClass.hideAlert('join-alert-banner');
+
+      const rawVal = codeInput.value.trim();
+      const payload = /^\d+$/.test(rawVal)
+        ? { student_id: activeStudentId, subject_id: parseInt(rawVal, 10) }
+        : { student_id: activeStudentId, subject_code: rawVal };
+
+      try {
+        await SnapClass.postJson('/subjects/enroll', payload, { tokenKey: 'snapclass_student' });
+        SnapClass.showToast('Enrolled successfully.', 'success');
+        joinModal.classList.remove('active');
+        codeInput.value = '';
+        loadStudentDashboard();
+      } catch (err) {
+        SnapClass.showAlert('join-alert-banner', err.message || 'Enrollment failed.', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Enroll');
+      }
+    });
+
+    window.unenrollSubject = async (subId) => {
+      if (!confirm('Are you sure you want to unenroll from this course?')) return;
+      try {
+        await SnapClass.request(`/subjects/unenroll?student_id=${activeStudentId}&subject_id=${subId}`, { method: 'DELETE', tokenKey: 'snapclass_student' });
+        SnapClass.showToast('Unenrolled from course.', 'info');
+        loadStudentDashboard();
+      } catch (err) {
+        SnapClass.showToast('Failed to unenroll', 'error');
+      }
+    };
+
+    // Student-to-Teacher Problem Request Feature
+    async function loadRequestOptions() {
+      const sel = document.getElementById('req-subject-select');
+      try {
+        const res = await SnapClass.get('/requests/options', { tokenKey: 'snapclass_student' });
+        const options = res.options || [];
+        sel.innerHTML = '';
+
+        if (options.length === 0) {
+          sel.innerHTML = '<option value="">No courses with assigned faculty available</option>';
+          return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Select Subject & Teacher --';
+        sel.appendChild(placeholder);
+
+        options.forEach(opt => {
+          const el = document.createElement('option');
+          el.value = String(opt.subject_id);
+          const tag = opt.is_enrolled ? '[Enrolled] ' : '';
+          const sem = opt.semester ? ` • ${formatSemesterLabel(opt.semester)}` : '';
+          el.textContent = `${tag}${opt.subject_code} — ${opt.name} (Sec ${opt.section}${sem}) — ${opt.teacher_name}`;
+          sel.appendChild(el);
+        });
+      } catch (err) {
+        sel.innerHTML = '<option value="">Sign in with Face ID to load courses</option>';
+      }
+    }
+
+    async function loadStudentRequests() {
+      const listEl = document.getElementById('student-requests-list');
+      try {
+        const res = await SnapClass.get('/requests/student', { tokenKey: 'snapclass_student' });
+        const requests = res.requests || [];
+        listEl.innerHTML = '';
+
+        if (requests.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.84rem; padding:1.5rem 0;">No requests submitted yet.</div>';
+          return;
+        }
+
+        requests.forEach(r => {
+          const sub = r.subjects || {};
+          const teacher = r.teachers || {};
+          const dt = formatDateAndTime(r.created_at);
+          const isResolved = r.status === 'resolved';
+
+          const card = document.createElement('div');
+          card.style.background = '#FFFFFF';
+          card.style.border = '1px solid var(--border-light)';
+          card.style.borderRadius = 'var(--radius-md)';
+          card.style.padding = '0.9rem';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.4rem;">
+              <span class="badge badge-primary">${SnapClass.escapeHtml(r.category || 'General')}</span>
+              <span class="badge ${isResolved ? 'badge-safe' : 'badge-warning'}">${isResolved ? 'Resolved' : 'Open'}</span>
+            </div>
+            <h4 style="font-size:0.95rem; margin:0 0 0.25rem 0;">${SnapClass.escapeHtml(r.title)}</h4>
+            <p style="font-size:0.82rem; color:var(--text-body); margin:0 0 0.5rem 0; white-space:pre-wrap;">${SnapClass.escapeHtml(r.description)}</p>
+            <div style="font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.35rem;">
+              <span>${SnapClass.escapeHtml(sub.subject_code || '')} — ${SnapClass.escapeHtml(sub.name || 'Course')} • ${SnapClass.escapeHtml(teacher.name || 'Faculty')}</span>
+              <span>${SnapClass.escapeHtml(dt.date)} ${SnapClass.escapeHtml(dt.time)}</span>
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+      } catch (err) {
+        listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.84rem; padding:1.25rem 0;">Unable to load requests. Please sign in again if your session expired.</div>';
+      }
+    }
+
+    document.getElementById('btn-refresh-student-requests').addEventListener('click', loadStudentRequests);
+
+    document.getElementById('btn-submit-request').addEventListener('click', async () => {
+      const subSel = document.getElementById('req-subject-select');
+      const catSel = document.getElementById('req-category');
+      const titleInput = document.getElementById('req-title');
+      const descInput = document.getElementById('req-description');
+
+      SnapClass.hideAlert('req-submit-alert');
+
+      if (!subSel.value) {
+        return SnapClass.showAlert('req-submit-alert', 'Please select a subject and teacher.', 'error');
+      }
+      const isTitleOk = SnapClass.validateInput(titleInput, val => val.trim().length >= 3, 'Issue subject must be at least 3 characters.');
+      const isDescOk = SnapClass.validateInput(descInput, val => val.trim().length >= 5, 'Please describe the problem (at least 5 characters).');
+      if (!isTitleOk || !isDescOk) return;
+
+      const btn = document.getElementById('btn-submit-request');
+      SnapClass.setLoading(btn, true);
+
+      try {
+        const res = await SnapClass.postJson('/requests', {
+          subject_id: parseInt(subSel.value),
+          category: catSel.value,
+          title: titleInput.value.trim(),
+          description: descInput.value.trim()
+        }, { tokenKey: 'snapclass_student' });
+
+        if (res.success) {
+          SnapClass.showToast(res.message || 'Request sent to faculty!', 'success');
+          titleInput.value = '';
+          descInput.value = '';
+          titleInput.classList.remove('is-valid');
+          descInput.classList.remove('is-valid');
+          loadStudentRequests();
+        }
+      } catch (err) {
+        SnapClass.showAlert('req-submit-alert', err.message || 'Unable to submit request.', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Submit Request');
+      }
+    });
+
+    // Notifications, Live Red Dot Polling & 1-Click Semester Transition
+    function updateNotificationIndicators(unreadCount, pendingCount) {
+      const redDot = document.getElementById('student-notif-red-dot');
+      const badge = document.getElementById('student-notif-badge');
+      if (redDot) {
+        redDot.style.display = (unreadCount > 0 || pendingCount > 0) ? 'inline-block' : 'none';
+      }
+      if (badge) {
+        if (pendingCount > 0) {
+          badge.textContent = String(pendingCount);
+          badge.style.display = 'inline-flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    }
+
+    async function pollStudentNotifications() {
+      if (!activeStudentId || !SnapClass.session.getToken('snapclass_student')) return;
+      try {
+        const res = await SnapClass.get('/requests/semester-transition/student/unread-count', { tokenKey: 'snapclass_student' });
+        const unread = Number(res.unread_count || 0);
+        const pending = Number(res.pending_count || 0);
+        updateNotificationIndicators(unread, pending);
+
+        if (unread > lastKnownUnreadCount) {
+          SnapClass.showToast('New semester upgrade notification received!', 'info');
+          loadStudentNotifications();
+        }
+        lastKnownUnreadCount = unread;
+      } catch (e) { }
+    }
+
+    function startNotificationPolling() {
+      if (notifPollInterval) clearInterval(notifPollInterval);
+      notifPollInterval = setInterval(pollStudentNotifications, 5000);
+    }
+
+    window.addEventListener('focus', pollStudentNotifications);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) pollStudentNotifications();
+    });
+
+    async function markStudentNotificationsRead() {
+      if (!activeStudentId || !SnapClass.session.getToken('snapclass_student')) return;
+      try {
+        const res = await SnapClass.postJson('/requests/semester-transition/student/mark-read', {}, { tokenKey: 'snapclass_student' });
+        lastKnownUnreadCount = Number(res.unread_count || 0);
+        updateNotificationIndicators(lastKnownUnreadCount, Number(res.pending_count || 0));
+      } catch (e) { }
+    }
+
+    async function loadStudentNotifications() {
+      const listEl = document.getElementById('student-notifications-list');
+      try {
+        const res = await SnapClass.get('/requests/semester-transition/student', { tokenKey: 'snapclass_student' });
+        const notifs = res.notifications || [];
+        const pendingCount = Number(res.pending_count ?? notifs.filter(n => n.status === 'pending').length);
+        const unreadCount = Number(res.unread_count ?? pendingCount);
+        lastKnownUnreadCount = unreadCount;
+        updateNotificationIndicators(unreadCount, pendingCount);
+
+        listEl.innerHTML = '';
+        if (notifs.length === 0) {
+          listEl.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); background:var(--surface-subtle); box-shadow:none;">No semester upgrade notifications yet.</div>';
+          return;
+        }
+
+        notifs.forEach(n => {
+          const dt = formatDateAndTime(n.created_at);
+          const isPending = n.status === 'pending';
+          const isAccepted = n.status === 'accepted';
+          const statusClass = isAccepted ? 'badge-safe' : (isPending ? 'badge-warning' : 'badge-critical');
+          const statusText = isAccepted ? 'Accepted' : (isPending ? 'Pending Action' : 'Declined');
+          const fromSem = formatSemesterLabel(n.from_semester || (activeStudentProfile && activeStudentProfile.semester));
+          const toSem = formatSemesterLabel(n.target_semester);
+
+          const subjectsHtml = (n.subjects || []).map(s => `
+            <span class="badge badge-primary" style="font-weight:600;">
+              ${SnapClass.escapeHtml(s.subject_code)} — ${SnapClass.escapeHtml(s.name)} (Sec ${SnapClass.escapeHtml(s.section)})
+            </span>
+          `).join('');
+
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.background = 'var(--surface-subtle)';
+          card.style.boxShadow = 'none';
+          if (isPending) card.style.border = '1.5px solid var(--primary-border)';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                <span class="badge badge-primary">Semester Upgrade</span>
+                <span class="badge" style="background:#FFFFFF; border:1px solid var(--border-light);">${SnapClass.escapeHtml(fromSem)} → ${SnapClass.escapeHtml(toSem)}</span>
+              </div>
+              <span class="badge ${statusClass}">${statusText}</span>
+            </div>
+
+            <h4 style="font-size:1rem; margin:0 0 0.3rem 0;">Move to ${SnapClass.escapeHtml(toSem)}</h4>
+            <p style="font-size:0.83rem; color:var(--text-body); margin:0 0 0.65rem 0;">
+              ${n.message ? SnapClass.escapeHtml(n.message) : `Faculty (${SnapClass.escapeHtml(n.teacher_name)}) invited you to upgrade to ${SnapClass.escapeHtml(toSem)} and enroll in the subjects below.`}
+            </p>
+
+            <div style="margin-bottom:0.75rem;">
+              <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:0.35rem;">Subjects Included</div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                ${subjectsHtml || '<span style="font-size:0.8rem; color:var(--text-muted);">No subjects attached</span>'}
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+              <span style="font-size:0.76rem; color:var(--text-muted);">From ${SnapClass.escapeHtml(n.teacher_name)} • ${SnapClass.escapeHtml(dt.date)} ${SnapClass.escapeHtml(dt.time)}</span>
+              ${isPending ? `
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                  <button class="btn btn-secondary btn-sm" onclick="declineSemesterTransition(${Number(n.transition_id)}, this)">Decline</button>
+                  <button class="btn btn-primary btn-sm" onclick="acceptSemesterTransition(${Number(n.transition_id)}, this)">Accept &amp; Update Semester</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+      } catch (err) {
+        updateNotificationIndicators(0, 0);
+        listEl.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); background:var(--surface-subtle); box-shadow:none;">Sign in with Face ID to view semester upgrade notifications.</div>';
+      }
+    }
+
+    document.getElementById('btn-refresh-notifications').addEventListener('click', loadStudentNotifications);
+
+    window.acceptSemesterTransition = async (transitionId, btnEl) => {
+      if (btnEl) SnapClass.setLoading(btnEl, true);
+      try {
+        const res = await SnapClass.postJson(`/requests/semester-transition/${transitionId}/accept`, {}, { tokenKey: 'snapclass_student' });
+        if (res.success) {
+          if (res.student) {
+            activeStudentProfile = res.student;
+            selectedSemesterView = res.student.semester ? String(res.student.semester).trim() : selectedSemesterView;
+            const tok = SnapClass.session.getToken('snapclass_student');
+            if (tok) SnapClass.session.save('snapclass_student', res.student, tok, 1440);
+            renderStudentHeader(res.student);
+          }
+          SnapClass.showToast(res.message || 'Semester updated!', 'success');
+          await loadStudentDashboard();
+        }
+      } catch (err) {
+        SnapClass.showToast(err.message || 'Could not accept semester upgrade.', 'error');
+        if (btnEl) SnapClass.setLoading(btnEl, false, 'Accept & Update Semester');
+      }
+    };
+
+    window.declineSemesterTransition = async (transitionId, btnEl) => {
+      if (btnEl) SnapClass.setLoading(btnEl, true);
+      try {
+        const res = await SnapClass.postJson(`/requests/semester-transition/${transitionId}/decline`, {}, { tokenKey: 'snapclass_student' });
+        if (res.success) {
+          SnapClass.showToast(res.message || 'Notification declined.', 'info');
+          loadStudentNotifications();
+        }
+      } catch (err) {
+        SnapClass.showToast(err.message || 'Could not decline notification.', 'error');
+        if (btnEl) SnapClass.setLoading(btnEl, false, 'Decline');
+      }
+    };
+
+    // Live Voice Recording (Direct Browser Playback + WAV/Raw Upload)
+    async function convertBlobToWav(rawBlob) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      const ctx = new AudioCtx();
+      try {
+        const arrayBuf = await rawBlob.arrayBuffer();
+        const audioBuffer = await ctx.decodeAudioData(arrayBuf);
+        const targetSr = 16000;
+        const length = Math.max(1, Math.round(audioBuffer.duration * targetSr));
+        const offlineCtx = new OfflineAudioContext(1, length, targetSr);
+        const src = offlineCtx.createBufferSource();
+        src.buffer = audioBuffer;
+        src.connect(offlineCtx.destination);
+        src.start(0);
+        const rendered = await offlineCtx.startRendering();
+        const samples = rendered.getChannelData(0);
+
+        let maxAbs = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const a = Math.abs(samples[i]);
+          if (a > maxAbs) maxAbs = a;
+        }
+        if (maxAbs < 0.0002) {
+          return null;
+        }
+
+        const wavBuffer = new ArrayBuffer(44 + samples.length * 2);
+        const view = new DataView(wavBuffer);
+        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, targetSr, true);
+        view.setUint32(28, targetSr * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, samples.length * 2, true);
+        let offset = 44;
+        for (let i = 0; i < samples.length; i++) {
+          const s = Math.max(-1, Math.min(1, samples[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          offset += 2;
+        }
+        return new Blob([wavBuffer], { type: 'audio/wav' });
+      } catch (e) {
+        return null;
+      } finally {
+        ctx.close().catch(() => { });
+      }
+    }
+
+    function clearRecordedVoice() {
+      recordedVoiceBlob = null;
+      recordedUploadBlob = null;
+      recordedUploadExt = 'webm';
+      if (voicePreviewUrl) {
+        URL.revokeObjectURL(voicePreviewUrl);
+        voicePreviewUrl = null;
+      }
+      const preview = document.getElementById('student-voice-preview');
+      preview.pause();
+      preview.style.display = 'none';
+      preview.removeAttribute('src');
+      preview.load();
+      document.getElementById('btn-clear-voice-rec').style.display = 'none';
+      document.getElementById('voice-rec-timer').textContent = '00:00';
+      document.getElementById('voice-rec-status').textContent = 'Tap Start Recording and speak clearly for 2-4 seconds.';
+    }
+
+    document.getElementById('student-voice-enroll-file').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        clearRecordedVoice();
+      }
+    });
+
+    document.getElementById('btn-clear-voice-rec').addEventListener('click', clearRecordedVoice);
+
+    function stopActiveMicStream() {
+      if (activeMicStream) {
+        activeMicStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { } });
+        activeMicStream = null;
+      }
+    }
+
+    function pickSupportedAudioMimeType() {
+      if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+      return candidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+    }
+
+    function mimeToExt(mime) {
+      const m = String(mime || '').toLowerCase();
+      if (m.includes('ogg')) return 'ogg';
+      if (m.includes('mp4') || m.includes('aac')) return 'm4a';
+      if (m.includes('wav')) return 'wav';
+      return 'webm';
+    }
+
+    document.getElementById('btn-start-voice-rec').addEventListener('click', async () => {
+      SnapClass.hideAlert('voice-rec-alert');
+
+      if (!window.isSecureContext) {
+        SnapClass.showAlert('voice-rec-alert', 'Microphone access requires http://127.0.0.1:8000, localhost, or HTTPS. You can also upload an audio file below.', 'warning');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        SnapClass.showAlert('voice-rec-alert', 'Browser microphone API is unavailable. Please upload an audio file below.', 'warning');
+        return;
+      }
+
+      const btnStart = document.getElementById('btn-start-voice-rec');
+      const btnStop = document.getElementById('btn-stop-voice-rec');
+      const statusEl = document.getElementById('voice-rec-status');
+      const timerEl = document.getElementById('voice-rec-timer');
+
+      stopActiveMicStream();
+      if (recordingTimerInterval) clearInterval(recordingTimerInterval);
+
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          try {
+            const perm = await navigator.permissions.query({ name: 'microphone' });
+            if (perm.state === 'denied') {
+              SnapClass.showAlert('voice-rec-alert', 'Microphone permission is blocked in browser settings. Click the lock/mic icon in the address bar to Allow, then click Start Recording again.', 'warning');
+              return;
+            }
+          } catch (permErr) {
+            // Some browsers do not support permissions.query for microphone
+          }
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeMicStream = stream;
+        recordedChunks = [];
+        recordedVoiceBlob = null;
+        recordedUploadBlob = null;
+        document.getElementById('student-voice-enroll-file').value = '';
+
+        const mimeType = pickSupportedAudioMimeType();
+        mediaRecorderInstance = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+        mediaRecorderInstance.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorderInstance.onerror = () => {
+          clearInterval(recordingTimerInterval);
+          stopActiveMicStream();
+          btnStop.style.display = 'none';
+          btnStart.style.display = 'inline-flex';
+          SnapClass.showAlert('voice-rec-alert', 'Recording interrupted. Please tap Start Recording to retry or upload an audio file.', 'error');
+        };
+        mediaRecorderInstance.onstop = async () => {
+          stopActiveMicStream();
+          clearInterval(recordingTimerInterval);
+          if (!recordedChunks.length) {
+            statusEl.textContent = 'No audio captured. Please speak for 2-4 seconds and try again.';
+            return;
+          }
+          const finalMime = (mediaRecorderInstance && mediaRecorderInstance.mimeType) || mimeType || 'audio/webm';
+          const rawBlob = new Blob(recordedChunks, { type: finalMime });
+          if (!rawBlob.size) {
+            statusEl.textContent = 'Empty recording captured. Please try again.';
+            return;
+          }
+
+          if (voicePreviewUrl) {
+            URL.revokeObjectURL(voicePreviewUrl);
+            voicePreviewUrl = null;
+          }
+
+          recordedVoiceBlob = rawBlob;
+          voicePreviewUrl = URL.createObjectURL(rawBlob);
+
+          const preview = document.getElementById('student-voice-preview');
+          preview.muted = false;
+          preview.volume = 1.0;
+          preview.src = voicePreviewUrl;
+          preview.style.display = 'block';
+          preview.load();
+          document.getElementById('btn-clear-voice-rec').style.display = 'inline-flex';
+
+          statusEl.textContent = 'Preparing audio for biometric enrollment...';
+          const wavBlob = await convertBlobToWav(rawBlob);
+          if (wavBlob) {
+            recordedUploadBlob = wavBlob;
+            recordedUploadExt = 'wav';
+          } else {
+            recordedUploadBlob = rawBlob;
+            recordedUploadExt = mimeToExt(finalMime);
+          }
+          statusEl.textContent = 'Recording ready! Press play above to listen, then click Enroll Voice Vector.';
+        };
+
+        mediaRecorderInstance.start();
+        recordingSeconds = 0;
+        timerEl.textContent = '00:00';
+        recordingTimerInterval = setInterval(() => {
+          recordingSeconds += 1;
+          const mins = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+          const secs = String(recordingSeconds % 60).padStart(2, '0');
+          timerEl.textContent = `${mins}:${secs}`;
+        }, 1000);
+
+        btnStart.style.display = 'none';
+        btnStop.style.display = 'inline-flex';
+        document.getElementById('btn-clear-voice-rec').style.display = 'none';
+        statusEl.textContent = 'Recording... Speak "I am present" or your full name clearly.';
+      } catch (err) {
+        stopActiveMicStream();
+        const errName = (err && err.name) || '';
+        let friendlyMsg = 'Unable to access microphone. Please check browser permissions or upload an audio file below.';
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+          friendlyMsg = 'Microphone permission was denied. Allow microphone access in your browser address bar, then retry (or upload an audio file below).';
+        } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+          friendlyMsg = 'No microphone was detected on this device. Connect a microphone or upload an audio file below.';
+        } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+          friendlyMsg = 'Microphone is currently in use by another app or tab. Close the other app and click Start Recording again.';
+        } else if (errName === 'SecurityError') {
+          friendlyMsg = 'Microphone access blocked by browser security policy. Open the portal on http://127.0.0.1:8000 or HTTPS.';
+        }
+        SnapClass.showAlert('voice-rec-alert', friendlyMsg, 'warning');
+        statusEl.textContent = 'Microphone unavailable — retry above or upload an audio file below.';
+      }
+    });
+
+    document.getElementById('btn-stop-voice-rec').addEventListener('click', () => {
+      const btnStart = document.getElementById('btn-start-voice-rec');
+      const btnStop = document.getElementById('btn-stop-voice-rec');
+      btnStop.style.display = 'none';
+      btnStart.style.display = 'inline-flex';
+      if (mediaRecorderInstance && mediaRecorderInstance.state !== 'inactive') {
+        try {
+          if (typeof mediaRecorderInstance.requestData === 'function') {
+            mediaRecorderInstance.requestData();
+          }
+        } catch (e) { }
+        mediaRecorderInstance.stop();
+      } else {
+        stopActiveMicStream();
+      }
+    });
+
+    // Voice Biometric Enrollment (Live Recording OR Audio File)
+    document.getElementById('btn-submit-voice-enroll').addEventListener('click', async () => {
+      const fileInput = document.getElementById('student-voice-enroll-file');
+      const recordedForUpload = recordedUploadBlob || recordedVoiceBlob;
+      const audioFile = recordedForUpload || (fileInput.files && fileInput.files[0]);
+      if (!audioFile) {
+        return SnapClass.showToast('Please record your voice or select an audio file to enroll.', 'warning');
+      }
+
+      const btn = document.getElementById('btn-submit-voice-enroll');
+      SnapClass.setLoading(btn, true);
+      const statusEl = document.getElementById('student-voice-enroll-status');
+
+      try {
+        const formData = new FormData();
+        formData.append('student_id', activeStudentId);
+        const filename = recordedForUpload ? `voice_recording.${recordedUploadExt}` : audioFile.name;
+        formData.append('audio', audioFile, filename);
+
+        const res = await SnapClass.postForm('/auth/student/voice-enroll', formData);
+        statusEl.innerHTML = `<div class="alert-banner alert-success active">${SnapClass.escapeHtml(res.message || 'Voice profile enrolled!')}</div>`;
+        document.getElementById('student-voice-badge').className = 'badge badge-safe';
+        document.getElementById('student-voice-badge').textContent = 'Enrolled';
+        SnapClass.showToast('Voice vector enrolled successfully', 'success');
+      } catch (err) {
+        statusEl.innerHTML = `<div class="alert-banner alert-error active">${SnapClass.escapeHtml(err.message || 'Voice enrollment failed.')}</div>`;
+        SnapClass.showToast(err.message || 'Voice enrollment failed', 'error');
+      } finally {
+        SnapClass.setLoading(btn, false, 'Enroll Voice Vector');
+      }
+    });
+
+    document.getElementById('btn-header-logout').addEventListener('click', () => {
+      if (notifPollInterval) clearInterval(notifPollInterval);
+      stopActiveMicStream();
+      SnapClass.session.clear('snapclass_student');
+      SnapClass.session.clear('snapclass_student_id');
+      location.reload();
+    });
+  </script>
+</body>
+
+</html>

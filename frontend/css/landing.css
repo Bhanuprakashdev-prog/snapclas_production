@@ -1,0 +1,382 @@
+/* ==========================================================================
+   SNAPCLASS — LANDING PAGE STYLES
+   Light Canvas (#F7F8F5 / #FFFFFF) • Forest Green (#082919 / #0B3320) • Lime (#C9F21D / #D8FF2A)
+   Typography: Fira Sans + Instrument Serif (Editorial Italic Display Accent)
+   ========================================================================== */
+
+body.landing-page {
+  --landing-bg: #F7F8F5;
+  --landing-surface: #FFFFFF;
+  --landing-surface-soft: #F2F5EE;
+  --landing-forest: #082919;
+  --landing-forest-mid: #0B3320;
+  --landing-forest-soft: #12472D;
+  --landing-lime: #C9F21D;
+  --landing-lime-bright: #D8FF2A;
+  --landing-ink-muted: #4B5D53;
+  --landing-border: rgba(8, 41, 25, 0.10);
+  --landing-border-strong: rgba(8, 41, 25, 0.18);
+
+  font-family: 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--landing-bg);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(216, 255, 42, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(11, 51, 32, 0.06) 0%, transparent 45%);
+  color: var(--landing-forest);
+  position: relative;
+  min-height: 100vh;
+}
+
+body.landing-page h1,
+body.landing-page h2,
+body.landing-page h3,
+body.landing-page p,
+body.landing-page a,
+body.landing-page span,
+body.landing-page button {
+  font-family: 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Interactive DotField Background Layer */
+.dotfield-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Ensure interactive content sits cleanly above DotField */
+body.landing-page > header,
+body.landing-page > main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+body.landing-page > header {
+  background: rgba(247, 248, 245, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--landing-border);
+  z-index: 50;
+}
+
+body.landing-page .brand-title {
+  color: var(--landing-forest);
+  gap: 0.72rem;
+}
+
+body.landing-page .brand-logo-img {
+  width: 2.55rem;
+  height: 2.55rem;
+  object-fit: contain;
+  border-radius: 0.65rem;
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 10px rgba(8, 41, 25, 0.12));
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.landing-page .brand-title:hover .brand-logo-img {
+  transform: scale(1.04);
+}
+
+body.landing-page .brand-wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+body.landing-page .brand-name {
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--landing-forest);
+}
+
+body.landing-page .brand-tagline {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--landing-ink-muted);
+  margin-top: 0.2rem;
+}
+
+body.landing-page .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: 9999px;
+  background: var(--landing-surface);
+  border: 1px solid var(--landing-border);
+  color: var(--landing-forest);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(8, 41, 25, 0.05);
+}
+
+body.landing-page .status-pill .pulse-dot {
+  background-color: var(--landing-forest-mid);
+  box-shadow: 0 0 0 0 rgba(11, 51, 32, 0.45);
+}
+
+/* Main Landing Shell */
+body.landing-page main.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: clamp(1.75rem, 4vw, 3rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.landing-shell {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+/* Reference-Video Editorial Hero */
+.landing-hero {
+  text-align: center;
+  margin-bottom: clamp(1.9rem, 3.8vw, 2.8rem);
+}
+
+.landing-title {
+  font-size: clamp(2.25rem, 5.1vw, 3.65rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--landing-forest);
+  margin: 0 auto 0.9rem;
+  max-width: 780px;
+}
+
+.landing-title .hero-serif-accent {
+  font-family: 'Instrument Serif', Georgia, serif !important;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.13em;
+  letter-spacing: -0.01em;
+  color: var(--landing-forest-mid);
+  position: relative;
+  display: inline-block;
+  padding: 0 0.08em;
+  z-index: 1;
+}
+
+.landing-title .hero-serif-accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.1em;
+  height: 0.24em;
+  background: var(--landing-lime-bright);
+  border-radius: 999px;
+  z-index: -1;
+}
+
+.landing-subtitle {
+  font-size: clamp(0.96rem, 1.65vw, 1.08rem);
+  font-weight: 400;
+  color: var(--landing-ink-muted);
+  max-width: 580px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Dual Portal Grid */
+.landing-portal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 720px) {
+  .landing-portal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+/* Generously Rounded Portal Card: Heading -> Image -> Button */
+.role-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 1.35rem;
+  border-radius: 2.15rem;
+  padding: 2rem 1.75rem;
+  text-decoration: none;
+  border: 1.5px solid var(--landing-border);
+  box-shadow: 0 14px 34px -12px rgba(8, 41, 25, 0.09), 0 2px 6px rgba(8, 41, 25, 0.03);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 220ms ease;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .role-card {
+    padding: 2.25rem 2rem;
+  }
+}
+
+.role-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 46px -14px rgba(8, 41, 25, 0.17), 0 6px 14px -4px rgba(8, 41, 25, 0.06);
+}
+
+.role-card:focus-visible {
+  outline: 3px solid var(--landing-lime);
+  outline-offset: 3px;
+}
+
+/* Student Card — Light Crisp Surface */
+.role-card-student {
+  background: var(--landing-surface);
+  color: var(--landing-forest);
+}
+
+.role-card-student:hover {
+  border-color: var(--landing-forest-mid);
+}
+
+/* Teacher Card — Deep Forest Green Surface */
+.role-card-teacher {
+  background: linear-gradient(155deg, var(--landing-forest) 0%, var(--landing-forest-mid) 100%);
+  border-color: rgba(216, 255, 42, 0.22);
+  color: #FFFFFF;
+}
+
+.role-card-teacher:hover {
+  border-color: var(--landing-lime-bright);
+  box-shadow: 0 26px 50px -12px rgba(8, 41, 25, 0.34), 0 0 0 1px rgba(216, 255, 42, 0.28);
+}
+
+/* 1. Heading First */
+.role-card-title {
+  font-size: 1.78rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.role-card-student .role-card-title {
+  color: var(--landing-forest);
+}
+
+.role-card-teacher .role-card-title {
+  color: #FFFFFF;
+}
+
+/* 2. Character Image Second (Clean, No Corner Badges) */
+.role-artwork-stage {
+  position: relative;
+  width: 100%;
+  height: 225px;
+  border-radius: 1.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.role-card-student .role-artwork-stage {
+  background:
+    radial-gradient(circle at 50% 54%, rgba(216, 255, 42, 0.26) 0%, rgba(216, 255, 42, 0) 60%),
+    var(--landing-surface-soft);
+  border: 1px solid rgba(8, 41, 25, 0.07);
+}
+
+.role-card-teacher .role-artwork-stage {
+  background:
+    radial-gradient(circle at 50% 54%, rgba(216, 255, 42, 0.20) 0%, rgba(18, 71, 45, 0.35) 54%, rgba(8, 41, 25, 0.15) 100%),
+    rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(216, 255, 42, 0.14);
+}
+
+.role-character-img {
+  display: block;
+  position: relative;
+  z-index: 1;
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  pointer-events: none;
+}
+
+.role-character-student {
+  width: 178px;
+  height: 210px;
+  object-fit: cover;
+  object-position: 50% 4%;
+  -webkit-mask-image: linear-gradient(to bottom, #000000 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000000 76%, transparent 100%);
+}
+
+.role-character-teacher {
+  height: 208px;
+  width: auto;
+  max-width: 92%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.38));
+}
+
+.role-card:hover .role-character-img {
+  transform: scale(1.04) translateY(-3px);
+}
+
+/* 3. Clean Pill Action Button Third (No Arrow Icon) */
+.role-card-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 240px;
+  padding: 0.92rem 1.85rem;
+  border-radius: 9999px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.role-card:hover .role-card-cta {
+  transform: translateY(-1px);
+}
+
+.role-card-student .role-card-cta {
+  background: var(--landing-forest);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px -5px rgba(8, 41, 25, 0.28);
+}
+
+.role-card-student:hover .role-card-cta {
+  background: var(--landing-forest-mid);
+  box-shadow: 0 12px 22px -6px rgba(8, 41, 25, 0.34);
+}
+
+.role-card-teacher .role-card-cta {
+  background: var(--landing-lime-bright);
+  color: var(--landing-forest);
+  box-shadow: 0 8px 20px -5px rgba(201, 242, 29, 0.36);
+}
+
+.role-card-teacher:hover .role-card-cta {
+  background: var(--landing-lime);
+  box-shadow: 0 12px 24px -6px rgba(201, 242, 29, 0.45);
+}
